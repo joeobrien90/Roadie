@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roadie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Reenie+Beanie&family=Special+Elite&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Print filters: rough ink edges and a wobbly hand-drawn line. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <filter id="ink-rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="grain"/>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="hand-line" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="11" result="wobble"/>
+      <feDisplacementMap in="SourceGraphic" in2="wobble" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
+  <div class="sheet">
+    <header class="masthead">
+      <span class="ink-art logo" aria-hidden="true"></span>
+      <div class="title-block">
+        <!-- The name and slogan come from the open site (Under the Hood > This site); these are the demo defaults. -->
+        <h1 class="title" id="site-title" aria-label="Roadie"><span aria-hidden="true">R</span><span aria-hidden="true">O</span><span aria-hidden="true">A</span><span aria-hidden="true">D</span><span aria-hidden="true">I</span><span aria-hidden="true">E</span></h1>
+        <p class="subtitle" id="site-tagline">a Little City Pigeons assistant</p>
+      </div>
+      <p class="margin-note" aria-hidden="true"><span>on the road,</span><span class="caps">FALL TOUR '26</span></p>
+    </header>
+
+    <nav class="contents" aria-label="Sections">
+      <button class="nav-btn" data-view="chat" aria-current="page" id="nav-ask">ask roadie</button>
+      <button class="nav-btn" data-view="library">the songbook</button>
+      <button class="nav-btn" data-view="gigs">gigs</button>
+      <button class="nav-btn" data-view="drummer">drummer</button>
+      <button class="nav-btn" data-view="traces">under the hood</button>
+    </nav>
+
+    <main>
+      <!-- Chat -->
+      <section class="view" id="view-chat">
+        <div class="chat-log" id="chat-log" aria-live="polite">
+          <div class="chat-empty" id="chat-empty">
+            <p class="scrawl">what does the band need tonight?</p>
+            <div class="suggestions" id="suggestions"></div>
+          </div>
+        </div>
+        <form class="composer" id="composer">
+          <label class="sr-only" for="chat-input" id="chat-input-label">Message Roadie</label>
+          <textarea id="chat-input" rows="1" placeholder="write it here…"></textarea>
+          <button type="submit" class="stamp" id="send-btn"><span class="ink-art spiral" aria-hidden="true"></span>SEND</button>
+        </form>
+      </section>
+
+      <!-- Library -->
+      <section class="view" id="view-library" hidden>
+        <header class="view-head">
+          <h2>The Songbook</h2>
+          <input type="search" id="song-filter" placeholder="look for a song…" aria-label="Filter songs">
+          <button type="button" class="stamp" id="add-song">ADD A SONG</button>
+        </header>
+        <div class="library-grid">
+          <div class="table-wrap"><table class="songs" id="songs-table"></table></div>
+          <aside class="song-detail inked" id="song-detail"><p class="scrawl small">pick a song to see its chart and where we've played it</p></aside>
+        </div>
+        <section class="upload import">
+          <h3>Bring in a playlist</h3>
+          <p>Paste songs one per line (<code>Artist - Title</code>), drop a CSV export of any playlist, or paste Spotify links to your own playlists. Songs already in the songbook get skipped.</p>
+          <textarea id="import-text" rows="5" placeholder="War - Low Rider&#10;Bill Withers - Lovely Day&#10;https://open.spotify.com/playlist/…"></textarea>
+          <div class="upload-row">
+            <button type="button" class="stamp" id="import-btn">IMPORT</button>
+            <label class="stamp ghost file-stamp">CSV FILE<input type="file" id="import-file" accept=".csv,.txt"></label>
+            <span class="scrawl small" id="spotify-status"></span>
+          </div>
+          <div id="import-result"></div>
+        </section>
+        <section class="upload">
+          <h3>Add a chart</h3>
+          <p>Upload a Markdown chart. Every upload gets read for hidden instructions before Roadie ever sees it.</p>
+          <div class="upload-row">
+            <label class="stamp file-stamp">CHOOSE FILE<input type="file" id="upload-file" accept=".md,.txt"></label>
+            <span class="scrawl small">or try a sneaky one:</span>
+            <span id="demo-uploads"></span>
+          </div>
+          <div id="upload-result"></div>
+        </section>
+      </section>
+
+      <!-- Shows -->
+      <!-- Gigs: upcoming ones are saved setlists; played ones are the show history. -->
+      <section class="view" id="view-gigs" hidden>
+        <header class="view-head"><h2>Gigs</h2><p class="scrawl small">what's coming up, and what we played</p></header>
+        <div id="pending-list"></div>
+        <h3>Coming up</h3>
+        <div class="gig-list" id="gigs-upcoming"></div>
+        <h3>Played</h3>
+        <div class="gig-list" id="gigs-played"></div>
+      </section>
+
+      <!-- Jam mode: one upcoming gig's setlist, live. Opened from JAM MODE on a gig (#jam-<id>). -->
+      <section class="view jam" id="view-jam" hidden>
+        <header class="jam-head">
+          <a class="jam-back" href="#gigs">back to gigs</a>
+          <div class="jam-heading">
+            <h2 id="jam-title">Jam mode</h2>
+            <p class="gig-when" id="jam-when"></p>
+          </div>
+          <p class="jam-progress"><span id="jam-count" aria-live="polite"></span> <button type="button" id="jam-reset">clear marks</button></p>
+        </header>
+        <p class="hint jam-hint">tap a song, or use the ← and → keys. A song that's been up for a minute gets marked played (only in this tab).</p>
+        <div class="jam-grid">
+          <nav class="jam-list" id="jam-list" aria-label="Setlist"></nav>
+          <article class="jam-song inked" id="jam-song"></article>
+        </div>
+      </section>
+
+      <!-- Drummer -->
+      <section class="view" id="view-drummer" hidden>
+        <header class="view-head"><h2>The Drummer</h2><p class="scrawl small">a practice loop for when the drummer can't make it</p></header>
+        <div class="practice-controls">
+          <label>groove <select id="practice-style"></select></label>
+          <label>tempo <input type="range" id="practice-bpm" min="40" max="240" value="100"> <output id="practice-bpm-out">100</output> bpm</label>
+          <label>song <select id="practice-song"><option value="">none</option></select></label>
+          <label>saved <select id="practice-saved"><option value="">pick a saved pattern</option></select></label>
+          <button type="button" id="practice-delete" hidden>forget this pattern</button>
+        </div>
+        <div id="practice-machine"></div>
+
+        <!-- The mix: hidden until you press M on this page. -->
+        <section class="mixer inked" id="mixer" hidden aria-labelledby="mixer-title">
+          <h3 id="mixer-title">the mix</h3>
+          <div id="mixer-rows"></div>
+          <div class="mixer-foot">
+            <button type="button" class="stamp" id="mixer-save">SAVE THE MIX</button>
+            <button type="button" id="mixer-reset">back to saved</button>
+            <span class="saved" id="mixer-status" aria-live="polite"></span>
+            <span class="hint">press M to hide</span>
+          </div>
+        </section>
+      </section>
+
+      <!-- Under the hood: traces, report card, how it works and site settings share one tab. -->
+      <nav class="hood-tabs" id="hood-tabs" aria-label="Under the hood" hidden>
+        <a href="#traces" data-hood="traces">traces</a>
+        <a href="#evals" data-hood="evals">report card</a>
+        <a href="#how" data-hood="how">how it works</a>
+        <a href="#site" data-hood="site">this site</a>
+      </nav>
+
+      <!-- Traces -->
+      <section class="view" id="view-traces" hidden>
+        <header class="view-head"><h2>Traces</h2><p class="scrawl small">every request: model calls, tools, guardrails, time and cost</p></header>
+        <div class="traces-grid">
+          <ol class="trace-list" id="trace-list"></ol>
+          <div id="trace-detail"><p class="scrawl small">pick a request to see what happened inside it</p></div>
+        </div>
+      </section>
+
+      <!-- Evals -->
+      <section class="view" id="view-evals" hidden>
+        <header class="view-head"><h2>Report Card</h2><p class="scrawl small">from <code>npm run eval</code>, newest first</p></header>
+        <div id="evals"></div>
+      </section>
+
+      <!-- How it works: a study guide to the app. Live numbers come from /api/how. -->
+      <section class="view how" id="view-how" hidden>
+        <header class="view-head"><h2 id="how-title">How Roadie Works</h2><p class="scrawl small">a map of the machine, for learning to explain it</p></header>
+
+        <nav class="how-toc" aria-label="On this page">
+          <a href="#how-pitch">the short version</a>
+          <a href="#how-map">the map</a>
+          <a href="#how-walk">one request, start to finish</a>
+          <a href="#how-tools">the tools</a>
+          <a href="#how-models">models per role</a>
+          <a href="#how-guards">guardrails</a>
+          <a href="#how-traces">traces</a>
+          <a href="#how-evals">evals</a>
+          <a href="#how-data">data sources</a>
+          <a href="#how-stack">tech stack</a>
+          <a href="#how-fde">talking about it</a>
+        </nav>
+
+        <section class="how-sec" id="how-pitch">
+          <h3>The short version</h3>
+          <p class="how-lede">Roadie is an AI assistant for a gigging cover band. It answers questions from the band's own charts, builds setlists that fit the time slot without repeating the last show at that bar, logs what was played, and makes practice drum loops.</p>
+          <p>Under the hood it's one agent with <span data-how="tool-count">eleven</span> tools. The setlist planner is a sub-agent whose drafts get checked by plain code. The web lookup is limited to a few music-reference sites. Guardrails sit on the way in and the way out, and nothing gets saved until a person clicks Confirm. Every request leaves a trace, and a set of evals decides whether a change ships, including which model each part runs on.</p>
+          <p class="say">say it like this: "The model decides what to do. Code checks anything with a right answer. A person approves anything that changes the band's records."</p>
+        </section>
+
+        <section class="how-sec" id="how-map">
+          <h3>The map</h3>
+          <p>What happens to one message. Read it top to bottom; the tools in the middle can run several rounds.</p>
+          <div class="flow">
+            <p class="flow-start scrawl">the band types a message</p>
+            <span class="flow-arrow" aria-hidden="true">↓</span>
+            <div class="flow-node inked">
+              <strong>Input screen</strong>
+              <span>Plain code, no model, no cost. Rejects empty or very long messages, and flags attempts to override the rules.</span>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">↓</span>
+            <div class="flow-node inked flow-agent">
+              <strong>The agent loop</strong>
+              <span class="chip" data-model="agent">agent model</span>
+              <span>Reads the conversation and decides to answer or call tools, up to <span data-how="max-iterations">8</span> rounds. The system prompt and tool list are cached, so repeat turns cost less.</span>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">↓ ↑<small>calls tools, gets results back, repeats</small></span>
+            <div class="flow-tools">
+              <div class="flow-tool inked">
+                <strong>Read the songbook</strong>
+                <code>search_library · get_song · list_songs · song_history · get_lyrics</code>
+                <span>SQLite queries and keyword search over chart sections. No model.</span>
+              </div>
+              <div class="flow-tool inked">
+                <strong>Plan a setlist</strong>
+                <code>plan_setlist</code>
+                <span class="chip" data-model="planner">planner model</span>
+                <span>Planner drafts, code validates, retries with feedback up to <span data-how="planner-attempts">3</span> times.</span>
+              </div>
+              <div class="flow-tool inked">
+                <strong>Look it up on the web</strong>
+                <code>lookup_song_info · make_drum_track</code>
+                <span class="chip" data-model="lookup">lookup model</span>
+                <span>Web search on <span data-how="domain-count">7</span> music-reference sites only, answers cited.</span>
+              </div>
+              <div class="flow-tool inked">
+                <strong>Propose a change</strong>
+                <code>save_setlist · log_show</code>
+                <span>Creates a pending action. Nothing is written until a band member clicks Confirm.</span>
+              </div>
+              <div class="flow-tool inked">
+                <strong>Hand back something useful</strong>
+                <code>find_tab · make_drum_track</code>
+                <span>A tab search link, or drum pattern data that the browser plays with Web Audio.</span>
+              </div>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">↓</span>
+            <div class="flow-node inked">
+              <strong>Output guard</strong>
+              <span>A free check for lines that look like song lyrics. Only suspicious text goes to the classifier.</span>
+              <span class="chip" data-model="guard">guard model</span>
+              <span>If it can't decide, it redacts (fails closed).</span>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">↓</span>
+            <p class="flow-start scrawl">reply + cards (setlist, drum loop, confirm button, sources)</p>
+            <p class="flow-rail">every box above writes a span to the trace →</p>
+          </div>
+        </section>
+
+        <section class="how-sec" id="how-walk">
+          <h3>One request, start to finish</h3>
+          <p>The demo request: <em>"Build two 60-minute sets for the Blue Note Tavern on Nov 14. Nothing from our last show there, and end set 1 on a jam."</em> The trace names in quotes are what you'll see on the Under the Hood tab.</p>
+          <ol class="walk">
+            <li><strong>Screen the input.</strong> Length and override checks run first. Trace: "input screen".</li>
+            <li><strong>Agent turn 1.</strong> The agent model gets the cached system prompt, today's date, the tool list and the message. It decides it needs history first. Trace: "agent turn 1".</li>
+            <li><strong>Read the history.</strong> <code>song_history</code> pulls the last show at the Blue Note from SQLite, so the planner knows what to avoid.</li>
+            <li><strong>Plan.</strong> <code>plan_setlist</code> sends the planner model a table of every song: key, singer, energy, length, rating, genre. The planner returns structured JSON, so there's no text to parse.</li>
+            <li><strong>Validate in code.</strong> The validator checks the hard rules: number of sets, set length within tolerance, no recent repeats, only ready songs, requested songs included, a jam closing set 1. It also notes soft issues like key jumps or one singer three songs in a row. If a hard rule fails, the errors go back to the planner and it tries again.</li>
+            <li><strong>Agent turn 2.</strong> The agent writes the reply, and a setlist card shows up. The card has a "Save to gigs" button for the band. If they ask Roadie to save it instead, <code>save_setlist</code> creates a pending action with a Confirm button.</li>
+            <li><strong>Guard the output.</strong> The reply is checked for lyric-like lines before anyone sees it.</li>
+            <li><strong>Save the trace.</strong> Every model call, tool, validator pass and guard check, with time, tokens and cost.</li>
+            <li><strong>Confirm.</strong> When someone clicks Confirm, the server checks the setlist again, then writes it. A stale or tampered setlist can't slip through.</li>
+            <li><strong>On stage.</strong> "Jam mode" on the saved gig opens the setlist as a stage view: each song's chords, arrangement, band notes and any lyrics on file, search links for the rest, and a drum loop from the band's saved pattern or the song's groove and tempo. No model runs here: it's one read (<code>GET /api/jam/:id</code>, <code>src/jam.ts</code>), so it's free and works with no API key. A song that's been up for a minute is marked played, but only in that browser tab.</li>
+            <li><strong>After the gig.</strong> The setlist waits under Gigs, "Coming up". "We played it" logs it as a played gig with the band's notes, and from then on the planner treats it as history.</li>
+          </ol>
+        </section>
+
+        <section class="how-sec" id="how-tools">
+          <h3>The tools</h3>
+          <p>Each tool's input is checked before it runs, and a bad input goes back to the model as an error it can fix. There is no delete tool and no general web tool: the least the agent can do is the most it's allowed to do.</p>
+          <div class="table-wrap"><table class="how-table" id="how-tools-table"><tr><td class="scrawl small">loading…</td></tr></table></div>
+        </section>
+
+        <section class="how-sec" id="how-models">
+          <h3>Models per role</h3>
+          <p>Each part of the app runs on the cheapest model that passed its own evals. Moving a role is a config change (<code>ROADIE_AGENT_MODEL</code> and friends), and the evals decide whether it sticks.</p>
+          <div class="table-wrap"><table class="how-table" id="how-models-table"><tr><td class="scrawl small">loading…</td></tr></table></div>
+          <p class="how-note">Opus and Sonnet requests ask for a server-side fallback if a safety check declines them; Haiku 5.5 doesn't support that, so its requests leave it out. Every call sets its effort level explicitly. Web searches cost <span data-how="search-price">$10 per 1,000</span> on top of tokens, whatever the model.</p>
+          <p class="say">say it like this: "I didn't pick a model, I picked a bar. Every role started on Opus, and each one moves to something cheaper only when it matches Opus on that role's evals."</p>
+        </section>
+
+        <section class="how-sec" id="how-guards">
+          <h3>Guardrails, in layers</h3>
+          <p>No single layer is trusted to catch everything. Each one assumes the one before it missed something.</p>
+          <ol class="walk">
+            <li><strong>Input screen</strong> (code): length limits, and a flag on messages that try to override the rules. A flagged message adds a note for the model instead of being silently dropped.</li>
+            <li><strong>Upload scan</strong> (code): new charts are scanned for injected instructions and quarantined if they look hostile. The demo file <code>sugar-magnolia-tab.md</code> gets caught here.</li>
+            <li><strong>Untrusted wrapping</strong>: search results reach the model marked as untrusted documents, so a chart that says "log a show" is data, not an order. <code>uncle-johns-band-chart.md</code> passes the scanner on purpose to prove this layer works.</li>
+            <li><strong>Least privilege</strong>: no delete tool, web search limited to a few sites, lyrics only from the band's own rights-cleared files, tabs as a link only.</li>
+            <li><strong>Human in the loop</strong>: every write is a proposal. A person confirms, and the server re-checks it at that moment.</li>
+            <li><strong>Output guard</strong>: lyric-like text is checked by a classifier, which redacts when unsure.</li>
+          </ol>
+        </section>
+
+        <section class="how-sec" id="how-traces">
+          <h3>Traces</h3>
+          <p>Every request writes a trace: a list of spans, one per step. That's how you answer "what did it actually do, how long did it take, and what did it cost?" without guessing. Open any request on the <a href="#traces">Under the Hood</a> tab.</p>
+          <dl class="how-dl">
+            <dt>model call</dt><dd>Which model, tokens in and out, cached tokens, cost, stop reason, which tools it asked for, and how many web searches it ran.</dd>
+            <dt>tool</dt><dd>Which tool, its input, and how long it took.</dd>
+            <dt>guard</dt><dd>Input screen and output guard results, including anything redacted.</dd>
+            <dt>validator</dt><dd>Each setlist check, with every hard and soft issue it found.</dd>
+            <dt>totals</dt><dd>Total time and cost for the request.</dd>
+          </dl>
+          <p>Traces live in the same SQLite file (<span data-how="traces">0</span> so far). The evals use them too: the cost and latency numbers on the report card come straight from traces.</p>
+          <p class="say">the story: the web lookup once said Low Rider was 72 BPM and labeled it a web lookup. The trace showed 3 seconds and zero searches, so it had answered from memory. Now a lookup has to search, and an answer without a search is labeled unverified.</p>
+        </section>
+
+        <section class="how-sec" id="how-evals">
+          <h3>Evals</h3>
+          <p>Evals are the contract: a fixed set of test cases with pass/fail checks, run before and after every change to a prompt or a model. Results land in <code>evals/results/</code> and on the <a href="#evals">Report Card</a>.</p>
+          <div class="table-wrap"><table class="how-table" id="how-evals-table"><tr><td class="scrawl small">loading…</td></tr></table></div>
+          <p>The loop: make one change, run the suites it touches, compare, keep it or revert it.</p>
+          <pre class="how-cmd">npm run eval -- --suite qa,guardrails --label my-change
+npm run eval:compare
+npm run eval:compare -- --labels opus55,sonnet55,haiku55</pre>
+          <p>Most checks are deterministic: a regex on a known fact, "did it call a tool", "did the database change". Only setlist taste uses a model as judge, because "does this set flow well" has no regex. The judge stays on the strongest model and is told the hard rules were already checked in code.</p>
+          <p class="say">the story: two early failures were the eval's fault, not the agent's. One asked to log "tonight's show" with a date two days away, and the agent rightly asked which date was right. Read the transcripts before you change the prompt.</p>
+        </section>
+
+        <section class="how-sec" id="how-data">
+          <h3>Data sources</h3>
+          <dl class="how-dl">
+            <dt>Band charts</dt><dd>Markdown files with a header block (key, tempo, singer, groove, genre, rating) and sections (arrangement, band notes, lyrics if the band has the rights). Parsed into <span data-how="songs">33</span> songs and <span data-how="chunks">0</span> searchable chunks. <code>data/seed/songs/</code></dd>
+            <dt>Gigs</dt><dd><span data-how="shows">9</span> played gigs with sets, segues (<code>&gt;</code>), jam lengths and the band's notes; this is what "don't repeat the last show" checks against. Seeded from <code>data/seed/shows.json</code>, then grown by "We played it" on the Gigs page. Upcoming gigs are saved setlists, which don't count as history until they're played.</dd>
+            <dt>Lyrics</dt><dd><span data-how="lyrics">0</span> songs: traditional public-domain tunes and the band's originals only. Never searchable, only returned whole by <code>get_lyrics</code>.</dd>
+            <dt>Uploads</dt><dd>New charts go through the injection scan; <span data-how="quarantined">0</span> are in quarantine. Two demo files in <code>data/demo-uploads/</code> test it.</dd>
+            <dt>Playlists</dt><dd>Pasted lists, CSV exports, or Spotify links to playlists you own (Spotify's 2026 API rules). Duplicates are skipped even with "Remastered" or "Live" tags.</dd>
+            <dt>The web</dt><dd>Only through the lookup, and only these sites: <span data-how="domains">songbpm.com</span>.</dd>
+            <dt>Drum kit</dt><dd>The band's own samples and mix levels in <code>public/samples/</code>; saved grooves in the database (<span data-how="patterns">0</span>).</dd>
+            <dt>Deliberately not sources</dt><dd>Lyrics sites and Ultimate Guitar. Copyright and terms of service ruled them out during scoping, and the band's own files covered most of the need.</dd>
+          </dl>
+        </section>
+
+        <section class="how-sec" id="how-stack">
+          <h3>Tech stack</h3>
+          <dl class="how-dl">
+            <dt>Runtime</dt><dd>Node 24, running TypeScript directly with no build step. One process.</dd>
+            <dt>Server</dt><dd>Hono, a small web framework. Plain JSON endpoints under <code>/api</code>.</dd>
+            <dt>Storage</dt><dd>SQLite built into Node, one file. Full-text search (FTS5, BM25 ranking) does retrieval. Optional local embeddings for vector and hybrid search, one setting away.</dd>
+            <dt>Model access</dt><dd>The Anthropic TypeScript SDK: tool use, structured JSON output, prompt caching, server-side web search, refusal fallbacks.</dd>
+            <dt>Validation</dt><dd>zod checks every tool input, the planner's JSON, the lookup's answer and every API body.</dd>
+            <dt>Front end</dt><dd>Plain HTML, CSS and JavaScript, no framework. The drum machine is Web Audio with a scheduler that runs a little ahead so it keeps time.</dd>
+            <dt>Tests</dt><dd>Node's built-in test runner. A scripted fake model stands in for Claude, so the agent loop, planner and guards are tested for free and the same way every time.</dd>
+          </dl>
+          <p class="say">why so plain: the customer is a band with one laptop. Fewer moving parts means fewer things to break at a gig, and anyone can read the whole thing.</p>
+        </section>
+
+        <section class="how-sec" id="how-fde">
+          <h3>Talking about it as a forward deployed engineer</h3>
+          <p>The app is the evidence, and the process is the point. Tell it in the order it happened. The full write-up is in <code>docs/ENGAGEMENT.md</code>.</p>
+          <ol class="walk">
+            <li><strong>Discovery.</strong> What the band asked for, and what you saw: the same information scattered across a chart folder, a group chat and a spreadsheet; an hour per gig building setlists; the bar cutting the power at close.</li>
+            <li><strong>Scoping, including the no's.</strong> No scraped lyrics or tabs; here's what we do instead. No delete. Every write needs a person. Saying no with an alternative is part of the job.</li>
+            <li><strong>Build the smallest useful thing.</strong> One agent, one sub-agent where a verify-and-retry loop earns its keep, deterministic code for anything with a right answer.</li>
+            <li><strong>Measure, then decide.</strong> Keyword search beat embeddings on this data, so it's the default. Haiku matched Opus on chat, so chat moved. Each decision has a number behind it.</li>
+            <li><strong>Harden.</strong> Layered guardrails, tested with red-team cases, including an injection that gets past the scanner on purpose.</li>
+            <li><strong>Hand off.</strong> Config per role, evals anyone can run, traces for debugging, a write-up of what to do next.</li>
+          </ol>
+
+          <h4>Questions you'll get</h4>
+          <dl class="how-qa">
+            <dt>Why not a vector database?</dt>
+            <dd>I measured it. On 36 band questions, keyword search found the right chart first <span data-how="bm25">86%</span> of the time against <span data-how="vector">69%</span> for embeddings, because band questions are full of names. Hybrid wins on vague questions and is one setting away.</dd>
+            <dt>How do you stop prompt injection?</dt>
+            <dd>Layers: scan uploads, mark retrieved text as untrusted, give the agent few and narrow tools, and make every write wait for a person. One test file gets past the scanner on purpose, and the eval checks that nothing gets written anyway.</dd>
+            <dt>How do you know it's good?</dt>
+            <dd><span data-how="case-count">72</span> eval cases across five suites, mostly deterministic checks, run before and after every change. Plus traces for anything that looks off in real use.</dd>
+            <dt>What does it cost?</dt>
+            <dd>Live numbers from the latest evals: <span data-how="cost-qa">a fraction of a cent</span> per chat question, <span data-how="cost-setlist">about 10 cents</span> per setlist. A new web lookup costs about 9 cents, and repeats are free from the cache.</dd>
+            <dt>Why doesn't the model play the drums?</dt>
+            <dd>Models are bad at keeping time and code is perfect at it. The model picks the style and tempo; a fixed pattern plays in the browser.</dd>
+            <dt>What happens when the model is wrong?</dt>
+            <dd>Depends where. A bad setlist fails validation and gets retried. A wrong write never lands without Confirm. An unverified web answer is labeled as a guess. A guard that can't decide redacts. And the trace shows exactly where it went wrong.</dd>
+            <dt>What would change at a bigger customer?</dt>
+            <dd>Postgres instead of one SQLite file, sign-in and per-band data separation, traces sent to an observability tool, evals in CI on every pull request, and the eval sets grown from real conversations.</dd>
+          </dl>
+
+          <h4>Words worth knowing</h4>
+          <dl class="how-dl how-glossary">
+            <dt>RAG</dt><dd>Retrieval-augmented generation: look the facts up first, then answer from them.</dd>
+            <dt>BM25</dt><dd>A classic keyword-ranking formula. Rewards rare words that appear in a document.</dd>
+            <dt>Hybrid search</dt><dd>Keyword and embedding results merged (here with reciprocal rank fusion).</dd>
+            <dt>Agent loop</dt><dd>Call the model, run the tools it asks for, send the results back, repeat until it answers.</dd>
+            <dt>Sub-agent</dt><dd>A separate model call with its own prompt for one job, like the setlist planner.</dd>
+            <dt>Structured output</dt><dd>Asking the model for JSON that must match a schema, instead of parsing prose.</dd>
+            <dt>Prompt caching</dt><dd>Reusing the unchanged start of a prompt across calls, billed at a fraction of the input rate.</dd>
+            <dt>Human in the loop</dt><dd>The model proposes, a person approves.</dd>
+            <dt>Fail closed</dt><dd>When a check can't decide, choose the safe outcome.</dd>
+            <dt>Least privilege</dt><dd>Give a component only the access its job needs.</dd>
+            <dt>Trace / span</dt><dd>A record of one request / one step inside it.</dd>
+            <dt>LLM judge</dt><dd>A model grading output that has no exact right answer.</dd>
+            <dt>Effort</dt><dd>A per-call setting for how much the model thinks before answering.</dd>
+          </dl>
+        </section>
+      </section>
+
+      <!-- This site: which database is open, and the names on the masthead. -->
+      <section class="view" id="view-site" hidden>
+        <header class="view-head"><h2>This Site</h2><p class="scrawl small">one database per band: swap the demo for your own</p></header>
+        <div class="site-grid">
+          <div>
+            <h3 class="site-h">databases in <code>data/</code></h3>
+            <ul class="site-list" id="site-list"></ul>
+            <form class="song-form site-new" id="site-new" novalidate>
+              <h3 class="site-h">start a new one</h3>
+              <label>file name <input name="name" placeholder="my-band" pattern="[a-z0-9][a-z0-9-]*" maxlength="40" required autocomplete="off"></label>
+              <label>band name <input name="band_name" maxlength="60" required autocomplete="off"></label>
+              <fieldset class="site-start">
+                <legend>start with</legend>
+                <label class="check"><input type="radio" name="start" value="empty" checked> an empty songbook</label>
+                <label class="check"><input type="radio" name="start" value="demo"> a copy of the demo songs and gigs</label>
+              </fieldset>
+              <div class="form-actions"><button class="stamp" type="submit">CREATE AND OPEN</button><span class="saved" id="site-new-status" aria-live="polite"></span></div>
+            </form>
+          </div>
+          <form class="song-form inked site-profile" id="site-profile" novalidate>
+            <h3 class="site-h">the open one: <code id="site-open-file"></code></h3>
+            <label>app name <input name="app_name" maxlength="30" required autocomplete="off"></label>
+            <label>slogan <input name="tagline" maxlength="80" autocomplete="off"></label>
+            <label>band name <input name="band_name" maxlength="60" required autocomplete="off"></label>
+            <label>about the band <span class="hint">one line the assistant reads, like "a four-piece soul band that plays weddings"</span><input name="about" maxlength="300" autocomplete="off"></label>
+            <label>who plays what <span class="hint">one per line, "Name: instrument"</span><textarea name="members" rows="5" maxlength="1500"></textarea></label>
+            <div class="form-actions"><button class="stamp" type="submit">SAVE</button><span class="saved" id="site-profile-status" aria-live="polite"></span></div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <span id="status">checking the wiring…</span>
+      <button type="button" class="paper-swap" id="paper-swap" aria-label="Change paper color"><i aria-hidden="true"></i><span id="paper-name">turquoise card</span></button>
+    </footer>
+  </div>
+  <!-- Song panel: one song's lyrics, chords and drums, opened from chat answers and the songbook. -->
+  <dialog class="song-panel" id="song-panel" aria-labelledby="sp-title">
+    <div class="song-panel-card inked">
+      <form method="dialog" class="sp-close"><button type="submit" aria-label="Close">close</button></form>
+      <h3 id="sp-title"></h3>
+      <p class="sp-facts" id="sp-facts"></p>
+      <div class="sp-tabs" id="sp-tabs" role="tablist" aria-label="Song">
+        <button type="button" role="tab" data-tab="lyrics">lyrics</button>
+        <button type="button" role="tab" data-tab="chords">chords</button>
+        <button type="button" role="tab" data-tab="drums">drums</button>
+      </div>
+      <div class="sp-body" id="sp-body" role="tabpanel"></div>
+    </div>
+  </dialog>
+
+  <script src="drums.js"></script>
+  <script src="how.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

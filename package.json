@@ -1,0 +1,31 @@
+{
+  "name": "roadie",
+  "version": "0.1.0",
+  "description": "Roadie: an AI band assistant for a gigging cover/jam band. A forward-deployed-engineering demo: RAG, agent orchestration, guardrails, evals, tracing.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "seed": "node --disable-warning=ExperimentalWarning src/seed.ts",
+    "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning src/server.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "eval": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning evals/run.ts",
+    "eval:compare": "node --disable-warning=ExperimentalWarning evals/compare.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.1.0",
+    "@hono/node-server": "^1.13.0",
+    "hono": "^4.6.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  },
+  "optionalDependencies": {
+    "@huggingface/transformers": "^4.3.1"
+  }
+}

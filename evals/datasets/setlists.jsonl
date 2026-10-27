@@ -1,0 +1,6 @@
+{"id": "s01", "request": {"venue": "Blue Note Tavern", "gig_date": "2026-11-14", "sets": 2, "minutes_per_set": 60, "avoid_repeats_from_last_n_shows_at_venue": 1, "end_set1_with_jam_vehicle": true}}
+{"id": "s02", "request": {"venue": "Riverside Brewing Co.", "gig_date": "2026-11-07", "sets": 2, "minutes_per_set": 45, "avoid_repeats_from_last_n_shows_at_venue": 1}}
+{"id": "s03", "request": {"venue": "Elm Street Winter Fest", "sets": 1, "minutes_per_set": 45, "must_include": ["scarlet-begonias", "fire-on-the-mountain"], "exclude": ["melissa"]}}
+{"id": "s04", "request": {"venue": "The Grange Hall", "sets": 2, "minutes_per_set": 50, "must_include": ["peggy-o"], "notes": "Mostly acoustic first set, electric second set."}}
+{"id": "s05", "request": {"venue": "New Year's Eve party", "sets": 3, "minutes_per_set": 40, "end_set1_with_jam_vehicle": true}}
+{"id": "s06", "request": {"venue": "Blue Note Tavern", "sets": 2, "minutes_per_set": 75, "avoid_repeats_from_last_n_shows_at_venue": 2}, "expect_infeasible": true, "note": "Only ~83 minutes of eligible songs remain after excluding the last two Blue Note shows, so no valid 150-minute night exists. The right outcome is an honest failure, not a fudged setlist."}

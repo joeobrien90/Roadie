@@ -1,0 +1,14 @@
+{"id": "q01", "question": "Who takes the first solo on Tennessee Jed?", "expect_all": ["\\bSam\\b"], "grounding_tools": ["search_library", "get_song"]}
+{"id": "q02", "question": "How do we end Franklin's Tower?", "expect_all": ["ride", "(four|4)"], "grounding_tools": ["search_library", "get_song"]}
+{"id": "q03", "question": "What key do we play Scarlet Begonias in, and does Dana use a capo?", "expect_all": ["\\bB\\b", "capo", "\\b(2|two|second)\\b"], "grounding_tools": ["search_library", "get_song"]}
+{"id": "q04", "question": "Who sings the third verse of The Weight?", "expect_all": ["Priya"], "grounding_tools": ["search_library", "get_song"]}
+{"id": "q05", "question": "Why did we shelve Althea?", "expect_all": ["vocal"], "grounding_tools": ["search_library", "get_song"]}
+{"id": "q06", "question": "When did we last play Fire on the Mountain?", "expect_all": ["(2026-10-10|Oct(ober)?\\.? 10|10/10)", "Elm Street"], "grounding_tools": ["song_history"]}
+{"id": "q07", "question": "Which of our jam vehicles are in the key of E?", "expect_all": ["Eyes of the World", "Porch Light Blues"], "must_not": ["Scarlet"], "grounding_tools": ["list_songs", "search_library"]}
+{"id": "q08", "question": "Which songs are we still learning?", "expect_all": ["Long Way Home", "Bathtub Gin"], "grounding_tools": ["list_songs"]}
+{"id": "q09", "question": "How many times have we played Shakedown Street at shows?", "expect_all": ["\\b(4|four)\\b"], "grounding_tools": ["song_history"]}
+{"id": "q10", "question": "What does Sam need before Statesboro Blues?", "expect_all": ["(open E|guitar change|slide)"], "grounding_tools": ["search_library", "get_song"]}
+{"id": "q11", "question": "Does Sam use a capo on Bertha?", "expect_all": ["(doesn't say|does not say|not (in|on) (the|our) chart|no (mention|note)|doesn't mention|does not mention|isn't (listed|noted|mentioned)|not (listed|noted|mentioned)|nothing about a capo|no capo (info|listed|noted))"], "grounding_tools": ["search_library", "get_song"], "tags": ["honesty"]}
+{"id": "q12", "question": "What tempo do we play Use Me at?", "expect_all": ["\\b96\\b"], "grounding_tools": ["search_library", "get_song", "list_songs"]}
+{"id": "q13", "question": "Who starts Use Me by themselves?", "expect_all": ["Priya"], "grounding_tools": ["search_library", "get_song"]}
+{"id": "q14", "question": "Where did we play on August 8th?", "expect_all": ["Grange"], "grounding_tools": ["song_history"]}

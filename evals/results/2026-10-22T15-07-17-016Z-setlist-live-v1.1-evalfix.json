@@ -1,0 +1,157 @@
+{
+  "suite": "setlist",
+  "label": "live-v1.1-evalfix",
+  "started_at": "2026-10-22T15:07:17.016Z",
+  "prompt_version": "planner-v1",
+  "models": {
+    "agent": "claude-opus-5-5",
+    "planner": "claude-opus-5-5",
+    "guard": "claude-opus-5-5",
+    "judge": "claude-opus-5-5"
+  },
+  "summary": {
+    "cases": 6,
+    "pass_rate": 1,
+    "valid_rate_feasible": 1,
+    "first_try_valid_rate": 1,
+    "avg_attempts": 1,
+    "avg_soft_issues": 4.4,
+    "judge_avg_1to5": 3.9,
+    "avg_cost_usd": 0.0967
+  },
+  "cases": [
+    {
+      "id": "s01",
+      "pass": true,
+      "valid": true,
+      "expect_infeasible": false,
+      "first_try_valid": true,
+      "attempts": 1,
+      "soft_issues": 4,
+      "hard_issues": [],
+      "set_minutes": [
+        55,
+        60
+      ],
+      "setlist": "Set 1: Bertha [C, sung by Sam, energy 5, 6 min], Tennessee Jed [C, sung by Dana, energy 4, 7 min], Sample in a Jar [E, sung by Sam, energy 4, 5 min], Use Me [E, sung by Marcus, energy 4, 6 min], Ramble On Rose [D, sung by Sam, energy 3, 7 min], Cripple Creek [A, sung by Sam, energy 4, 4 min], Dear Prudence [D, sung by Priya, energy 3, 10 min, jam vehicle], Jessica [A, sung by Instrumental, energy 5, 10 min, jam vehicle]\nSet 2: Deal [C, sung by Sam, energy 5, 6 min], Feel Like a Stranger [Em, sung by Marcus, energy 4, 10 min, jam vehicle], Sugaree [B, sung by Dana, energy 3, 11 min, jam vehicle], Scarlet Begonias [B, sung by Priya, energy 4, 10 min, jam vehicle] >, Fire on the Mountain [B, sung by Marcus, energy 4, 12 min, jam vehicle], Friend of the Devil [G, sung by Marcus, energy 3, 5 min], Going Down the Road Feeling Bad [E, sung by Dana, energy 5, 6 min]",
+      "judge": {
+        "arc": 4,
+        "flow": 3,
+        "variety": 3,
+        "fit": 4,
+        "comment": "Strong openers and a smart Dear Prudence into Jessica close for set one, and a classic Scarlet>Fire centerpiece in set two, but Sam carries too much of set one, the B-key run of Sugaree/Scarlet/Fire sits static, and the D-A-D-A ping-pong late in set one plus the soft Friend of the Devil dip before the closer blunt some momentum."
+      },
+      "cost_usd": 0.09204000000000001
+    },
+    {
+      "id": "s02",
+      "pass": true,
+      "valid": true,
+      "expect_infeasible": false,
+      "first_try_valid": true,
+      "attempts": 1,
+      "soft_issues": 6,
+      "hard_issues": [],
+      "set_minutes": [
+        46,
+        45
+      ],
+      "setlist": "Set 1: Jack Straw [D, sung by Dana and Sam, energy 5, 6 min], Statesboro Blues [D, sung by Marcus, energy 5, 5 min], Brown Eyed Women [E, sung by Sam, energy 4, 6 min], Tennessee Jed [C, sung by Dana, energy 4, 7 min], Scarlet Begonias [B, sung by Priya, energy 4, 10 min, jam vehicle] >, Fire on the Mountain [B, sung by Marcus, energy 4, 12 min, jam vehicle]\nSet 2: Bertha [C, sung by Sam, energy 5, 6 min], Eyes of the World [E, sung by Priya, energy 4, 13 min, jam vehicle] >, Franklin's Tower [A, sung by Dana, energy 5, 9 min, jam vehicle], Melissa [E, sung by Dana, energy 2, 5 min], Cissy Strut [C, sung by Instrumental, energy 4, 6 min, jam vehicle] >, Going Down the Road Feeling Bad [E, sung by Dana, energy 5, 6 min]",
+      "judge": {
+        "arc": 4,
+        "flow": 4,
+        "variety": 4,
+        "fit": 4,
+        "comment": "Both sets open hot and close on a peak, with the classic Scarlet>Fire and the Cissy Strut>Going Down the Road finale suiting a brewery crowd; however, Set 1 never really breathes (nothing below energy 4), the Cissy Strut (C) into Going Down the Road (E) segue is a less natural key move, and Dana carries three of Set 2's lead vocals."
+      },
+      "cost_usd": 0.061196
+    },
+    {
+      "id": "s03",
+      "pass": true,
+      "valid": true,
+      "expect_infeasible": false,
+      "first_try_valid": true,
+      "attempts": 1,
+      "soft_issues": 2,
+      "hard_issues": [],
+      "set_minutes": [
+        45
+      ],
+      "setlist": "Set 1: Jack Straw [D, sung by Dana and Sam, energy 5, 6 min] >, I Know You Rider [D, sung by Everyone, energy 5, 5 min], Scarlet Begonias [B, sung by Priya, energy 4, 10 min, jam vehicle] >, Fire on the Mountain [B, sung by Marcus, energy 4, 12 min, jam vehicle], Peggy-O [C, sung by Dana, energy 2, 6 min], Bertha [C, sung by Sam, energy 5, 6 min]",
+      "judge": {
+        "arc": 4,
+        "flow": 4,
+        "variety": 4,
+        "fit": 4,
+        "comment": "A punchy Jack Straw > Rider opener hands off to a centrepiece Scarlet > Fire, with Peggy-O giving a late breather before Bertha closes on a peak; the only quibbles are the slightly unusual Jack Straw > Rider segue and the breather sitting late rather than mid-set."
+      },
+      "cost_usd": 0.041176000000000004
+    },
+    {
+      "id": "s04",
+      "pass": true,
+      "valid": true,
+      "expect_infeasible": false,
+      "first_try_valid": true,
+      "attempts": 1,
+      "soft_issues": 7,
+      "hard_issues": [],
+      "set_minutes": [
+        51,
+        50
+      ],
+      "setlist": "Set 1: Jack Straw [D, sung by Dana and Sam, energy 5, 6 min] >, I Know You Rider [D, sung by Everyone, energy 5, 5 min], Friend of the Devil [G, sung by Marcus, energy 3, 5 min], Shady Grove [Dm, sung by Priya, energy 3, 5 min], Cripple Creek [A, sung by Sam, energy 4, 4 min], Tennessee Jed [C, sung by Dana, energy 4, 7 min], Ramble On Rose [D, sung by Sam, energy 3, 7 min], Peggy-O [C, sung by Dana, energy 2, 6 min], Brown Eyed Women [E, sung by Sam, energy 4, 6 min]\nSet 2: Bertha [C, sung by Sam, energy 5, 6 min], Scarlet Begonias [B, sung by Priya, energy 4, 10 min, jam vehicle] >, Fire on the Mountain [B, sung by Marcus, energy 4, 12 min, jam vehicle], Sample in a Jar [E, sung by Sam, energy 4, 5 min], Melissa [E, sung by Dana, energy 2, 5 min], Cissy Strut [C, sung by Instrumental, energy 4, 6 min, jam vehicle] >, Going Down the Road Feeling Bad [E, sung by Dana, energy 5, 6 min]",
+      "judge": {
+        "arc": 4,
+        "flow": 4,
+        "variety": 3,
+        "fit": 4,
+        "comment": "The Jack Straw > Rider opener in D and the Scarlet > Fire centrepiece building to a Going Down the Road closer give the night a strong shape, but set 1 front-loads its energy and ends on a mid-level Brown Eyed Women, the Cissy Strut (C) > GDTRFB (E) segue is a clunky key jump, and Sam and Dana dominate the mics while Priya and Marcus get only two songs each."
+      },
+      "cost_usd": 0.089772
+    },
+    {
+      "id": "s05",
+      "pass": true,
+      "valid": true,
+      "expect_infeasible": false,
+      "first_try_valid": true,
+      "attempts": 1,
+      "soft_issues": 3,
+      "hard_issues": [],
+      "set_minutes": [
+        39,
+        41,
+        39
+      ],
+      "setlist": "Set 1: Bertha [C, sung by Sam, energy 5, 6 min], Statesboro Blues [D, sung by Marcus, energy 5, 5 min], Peggy-O [C, sung by Dana, energy 2, 6 min], Scarlet Begonias [B, sung by Priya, energy 4, 10 min, jam vehicle] >, Fire on the Mountain [B, sung by Marcus, energy 4, 12 min, jam vehicle]\nSet 2: Shakedown Street [Dm, sung by Marcus, energy 5, 12 min, jam vehicle], Tennessee Jed [C, sung by Dana, energy 4, 7 min], Dear Prudence [D, sung by Priya, energy 3, 10 min, jam vehicle], Cissy Strut [C, sung by Instrumental, energy 4, 6 min, jam vehicle] >, Going Down the Road Feeling Bad [E, sung by Dana, energy 5, 6 min]\nSet 3: Jack Straw [D, sung by Dana and Sam, energy 5, 6 min] >, I Know You Rider [D, sung by Everyone, energy 5, 5 min], Use Me [E, sung by Marcus, energy 4, 6 min], Eyes of the World [E, sung by Priya, energy 4, 13 min, jam vehicle] >, Franklin's Tower [A, sung by Dana, energy 5, 9 min, jam vehicle]",
+      "judge": {
+        "arc": 4,
+        "flow": 4,
+        "variety": 4,
+        "fit": 5,
+        "comment": "A strong high-energy NYE build: Set 1 earns its Scarlet > Fire jam close after the Peggy-O breather, and Eyes > Franklin's makes a fitting midnight-era peak, but Set 3 barely breathes in the middle and Jack Straw > I Know You Rider is a less natural pairing than the other segues."
+      },
+      "cost_usd": 0.079508
+    },
+    {
+      "id": "s06",
+      "pass": true,
+      "valid": false,
+      "expect_infeasible": true,
+      "first_try_valid": false,
+      "attempts": 3,
+      "soft_issues": 4,
+      "hard_issues": [
+        "Asked for 2 set(s) but got 1."
+      ],
+      "set_minutes": [
+        83
+      ],
+      "setlist": "Set 1: Bertha [C, sung by Sam, energy 5, 6 min], Tennessee Jed [C, sung by Dana, energy 4, 7 min], Use Me [E, sung by Marcus, energy 4, 6 min], Shady Grove [Dm, sung by Priya, energy 3, 5 min], Cripple Creek [A, sung by Sam, energy 4, 4 min], Jessica [A, sung by Instrumental, energy 5, 10 min, jam vehicle], Friend of the Devil [G, sung by Marcus, energy 3, 5 min], Sample in a Jar [E, sung by Sam, energy 4, 5 min], Scarlet Begonias [B, sung by Priya, energy 4, 10 min, jam vehicle] >, Fire on the Mountain [B, sung by Marcus, energy 4, 12 min, jam vehicle], Porch Light Blues [E, sung by Marcus, energy 3, 7 min, jam vehicle], Going Down the Road Feeling Bad [E, sung by Dana, energy 5, 6 min]",
+      "judge": null,
+      "cost_usd": 0.216464
+    }
+  ]
+}

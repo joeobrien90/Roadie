@@ -1,0 +1,222 @@
+{
+  "suite": "qa",
+  "label": "opus55",
+  "started_at": "2026-10-22T19:10:37.499Z",
+  "prompt_version": "agent-v2.1",
+  "models": {
+    "agent": "claude-opus-5-5",
+    "planner": "claude-opus-5-5",
+    "guard": "claude-opus-5-5",
+    "judge": "claude-opus-5-5",
+    "lookup": "claude-opus-5-5"
+  },
+  "summary": {
+    "cases": 14,
+    "accuracy": 1,
+    "grounded_rate": 1,
+    "avg_cost_usd": 0.0095,
+    "p50_seconds": 3.9,
+    "p95_seconds": 10.6
+  },
+  "cases": [
+    {
+      "id": "q01",
+      "question": "Who takes the first solo on Tennessee Jed?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "get_song"
+      ],
+      "reply": "Sam takes the first solo on lead guitar. Priya takes the second one on piano.\n\nThat's from the Tennessee Jed chart (band notes).",
+      "cost_usd": 0.006293600000000001,
+      "ms": 2446
+    },
+    {
+      "id": "q02",
+      "question": "How do we end Franklin's Tower?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "get_song"
+      ],
+      "reply": "From the Franklin's Tower chart:\n\n- **Cue:** Theo hits the ride bell four times.\n- **Ending:** Everyone hits the final A together after the fourth hit.\n\nFor context, the chart has Priya soloing first, then Sam, over the A | G | D | A cycle. That's all the chart says about the ending. It doesn't say whether to let the last chord ring or cut it short, so decide that at rehearsal.",
+      "cost_usd": 0.0082816,
+      "ms": 3908
+    },
+    {
+      "id": "q03",
+      "question": "What key do we play Scarlet Begonias in, and does Dana use a capo?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "get_song"
+      ],
+      "reply": "From the Scarlet Begonias chart:\n\n- **Key:** B\n- **Capo:** Yes. Dana capos on 2 and plays A shapes, which puts it in B.\n\nAlso on the chart: Priya sings lead, it's 108 BPM, and the jam after the last chorus usually goes into Fire on the Mountain (B to A vamp). Priya cues that change with the keys riff.",
+      "cost_usd": 0.0081816,
+      "ms": 3163
+    },
+    {
+      "id": "q04",
+      "question": "Who sings the third verse of The Weight?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "get_song"
+      ],
+      "reply": "Priya sings verse 3.\n\nFrom The Weight chart: Dana takes verse 1, Sam verse 2, Priya verse 3, Marcus verse 4, and Theo verse 5 from behind the kit. Everyone sings the choruses, and there are no solos.",
+      "cost_usd": 0.0066736,
+      "ms": 3425
+    },
+    {
+      "id": "q05",
+      "question": "Why did we shelve Althea?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "get_song"
+      ],
+      "reply": "According to the Althea chart's band notes, you shelved it because **Sam still isn't happy with the vocal arrangement**. The note also says to keep it off setlists until you've rehearsed it again.\n\nOther details from the chart:\n- You worked it up in the spring but have never played it at a show.\n- Em, 86 bpm, half-time groove, about 8 minutes, Sam on lead vocal.\n- The band rated it 2/5.\n\nIf you want to bring it back, I can make a half-time practice loop at 86 bpm for rehearsing the vocals.",
+      "cost_usd": 0.0089056,
+      "ms": 6173
+    },
+    {
+      "id": "q06",
+      "question": "When did we last play Fire on the Mountain?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "song_history"
+      ],
+      "reply": "Your last Fire on the Mountain was **Oct 10, 2026 at Elm Street Fall Fest** (set 1). That was 12 days ago.\n\nYou've played it 4 times this year:\n- Oct 10: Elm Street Fall Fest, set 1\n- Aug 29: Riverside Brewing Co., set 2\n- Jun 27: Elm Street Summer Fest, set 1\n- May 16: Blue Note Tavern, set 1",
+      "cost_usd": 0.007541600000000001,
+      "ms": 3621
+    },
+    {
+      "id": "q07",
+      "question": "Which of our jam vehicles are in the key of E?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "list_songs",
+        "list_songs"
+      ],
+      "reply": "Two of your jam vehicles are in E, and both are ready to play:\n\n- **Eyes of the World** (Dead): 120 bpm funk groove, about 13 minutes, Priya sings, rated 5/5\n- **Porch Light Blues** (your original): 94 bpm shuffle, about 7 minutes, Marcus sings, rated 5/5\n\nOne more is in E minor:\n- **Feel Like a Stranger** (Dead): 116 bpm funk groove, about 10 minutes, Marcus sings, rated 4/5",
+      "cost_usd": 0.0140004,
+      "ms": 6014
+    },
+    {
+      "id": "q08",
+      "question": "Which songs are we still learning?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "list_songs"
+      ],
+      "reply": "Two songs are still marked \"learning\" in the songbook:\n\n- **Bathtub Gin** (Phish): C, 128 bpm, about 12 min, Sam sings. It's a jam vehicle and rated 3/5.\n- **Long Way Home** (our original): G, 108 bpm, about 6 min, Priya sings. Rated 3/5.\n\nWant me to pull up either chart?",
+      "cost_usd": 0.0068456,
+      "ms": 4241
+    },
+    {
+      "id": "q09",
+      "question": "How many times have we played Shakedown Street at shows?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "song_history",
+        "song_history"
+      ],
+      "reply": "The show log has you playing Shakedown Street at **4 shows**:\n\n- Oct 17, 2026: Riverside Brewing Co., set 2, 8-min jam\n- Sep 19, 2026: Blue Note Tavern, set 1, 6-min jam\n- Aug 8, 2026: The Grange Hall, set 2, 7-min jam\n- May 16, 2026: Blue Note Tavern, set 2 (no jam length logged)\n\nYou've played it at the last three logged shows in a row. You've also done it at Blue Note Tavern twice, so if you're going back there soon, you might want to give it a rest.",
+      "cost_usd": 0.012680400000000001,
+      "ms": 8434
+    },
+    {
+      "id": "q10",
+      "question": "What does Sam need before Statesboro Blues?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "get_song"
+      ],
+      "reply": "Sam needs a **guitar change** before Statesboro Blues. He plays slide in **open E tuning**, and the chart says to give him **about 30 seconds**.\n\n- If it's in the middle of a set, plan some stage talk or a short tuning break before it, or put it at the top of a set.\n- Song info: key of D, 118 bpm shuffle, Marcus sings.\n\nThe chart lists the song in D but has Sam in open E. It doesn't say whether he uses a capo or slides from somewhere else, so check that with him.\n\nThis is from the Statesboro Blues chart.",
+      "cost_usd": 0.010901600000000001,
+      "ms": 6593
+    },
+    {
+      "id": "q11",
+      "question": "Does Sam use a capo on Bertha?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "get_song",
+        "search_library"
+      ],
+      "reply": "The Bertha chart doesn't say. It has no capo note at all.\n\nWhat the chart (bertha.md) does say:\n- Key of C, 142 BPM\n- Verse: C | G | F | C\n- Chorus: F | C | G | C\n- Sam plays the intro riff twice, then the band comes in\n\nThe chords are written in C, so it looks like it's played open, but the chart doesn't actually say that. Best to ask Sam. If you know the answer, add it to the chart on the Songbook page.",
+      "cost_usd": 0.0153004,
+      "ms": 10585
+    },
+    {
+      "id": "q12",
+      "question": "What tempo do we play Use Me at?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "get_song"
+      ],
+      "reply": "You play Use Me at **96 BPM**, in 4/4 with a funk groove. That's from the Use Me chart.\n\nAlso from the chart:\n- Key of E, about 6 minutes, Marcus sings lead.\n- Priya plays the clavinet riff alone for 2 bars to start it.\n- Theo plays tight 16th notes on the hi-hat, with no fills until the vamp.\n\nWant a 96 BPM practice drum loop for it?",
+      "cost_usd": 0.0082456,
+      "ms": 3602
+    },
+    {
+      "id": "q13",
+      "question": "Who starts Use Me by themselves?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "get_song"
+      ],
+      "reply": "Priya starts it alone: two bars of the clavinet riff before anyone else comes in (from the Use Me chart).\n\nOther notes from the chart:\n- Marcus sings lead.\n- Theo keeps the hi-hat sixteenths tight, with no fills until the vamp.",
+      "cost_usd": 0.006785600000000001,
+      "ms": 4833
+    },
+    {
+      "id": "q14",
+      "question": "Where did we play on August 8th?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "song_history"
+      ],
+      "reply": "You played The Grange Hall on Saturday, August 8, 2026. The show notes say the first set was mostly acoustic, by request.\n\n- Set 1: Casey Jones, Peggy-O, Friend of the Devil, Shady Grove, Cripple Creek, Melissa, Jessica\n- Set 2: Shakedown Street, Porch Light Blues, Statesboro Blues, Going Down the Road Feeling Bad, The Weight",
+      "cost_usd": 0.0118496,
+      "ms": 3643
+    }
+  ]
+}

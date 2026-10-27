@@ -1,0 +1,157 @@
+{
+  "suite": "setlist",
+  "label": "live-v1",
+  "started_at": "2026-10-22T15:03:27.617Z",
+  "prompt_version": "planner-v1",
+  "models": {
+    "agent": "claude-opus-5-5",
+    "planner": "claude-opus-5-5",
+    "guard": "claude-opus-5-5",
+    "judge": "claude-opus-5-5"
+  },
+  "summary": {
+    "cases": 6,
+    "pass_rate": 1,
+    "valid_rate_feasible": 1,
+    "first_try_valid_rate": 1,
+    "avg_attempts": 1,
+    "avg_soft_issues": 4,
+    "judge_avg_1to5": 3.6,
+    "avg_cost_usd": 0.0876
+  },
+  "cases": [
+    {
+      "id": "s01",
+      "pass": true,
+      "valid": true,
+      "expect_infeasible": false,
+      "first_try_valid": true,
+      "attempts": 1,
+      "soft_issues": 4,
+      "hard_issues": [],
+      "set_minutes": [
+        58,
+        57
+      ],
+      "setlist": "Set 1: Bertha (C), Feel Like a Stranger (Em), Tennessee Jed (C), Shady Grove (Dm), Cripple Creek (A), Sugaree (B), Friend of the Devil (G), Jessica (A)\nSet 2: Deal (C), Scarlet Begonias (B) >, Fire on the Mountain (B), Ramble On Rose (D), Use Me (E), Dear Prudence (D), Going Down the Road Feeling Bad (E)",
+      "judge": {
+        "arc": 4,
+        "flow": 3,
+        "variety": 4,
+        "fit": 4,
+        "comment": "Strong Bertha and Deal openers, a sensible Scarlet > Fire segue, and Jessica as a fitting instrumental jam vehicle to close set one, though key jumps like Sugaree (B) into Friend of the Devil (G) and a front-loaded set two (biggest jam placed second) soften the flow and arc, and the no-repeat rule can't be checked without the last Blue Note Tavern setlist."
+      },
+      "cost_usd": 0.068808
+    },
+    {
+      "id": "s02",
+      "pass": true,
+      "valid": true,
+      "expect_infeasible": false,
+      "first_try_valid": true,
+      "attempts": 1,
+      "soft_issues": 2,
+      "hard_issues": [],
+      "set_minutes": [
+        46,
+        43
+      ],
+      "setlist": "Set 1: Jack Straw (D), Statesboro Blues (D), Brown Eyed Women (E), Tennessee Jed (C), Scarlet Begonias (B) >, Fire on the Mountain (B)\nSet 2: Bertha (C), Feel Like a Stranger (Em), Melissa (E), Eyes of the World (E) >, Franklin's Tower (A)",
+      "judge": {
+        "arc": 4,
+        "flow": 4,
+        "variety": 3,
+        "fit": 4,
+        "comment": "Both sets open strong with Jack Straw and Bertha and close on peaks with Scarlet > Fire and Eyes > Franklin's. Melissa gives set 2 a good breather, and the key moves are mostly smooth, including the E-to-A step into Franklin's. However, the list leans heavily on Garcia tunes with little vocal rotation, set 2 may run a touch short of 45 minutes unless the jams stretch, and the no-repeats rule can't be checked without the last Riverside setlist."
+      },
+      "cost_usd": 0.065828
+    },
+    {
+      "id": "s03",
+      "pass": true,
+      "valid": true,
+      "expect_infeasible": false,
+      "first_try_valid": true,
+      "attempts": 1,
+      "soft_issues": 2,
+      "hard_issues": [],
+      "set_minutes": [
+        45
+      ],
+      "setlist": "Set 1: Bertha (C), Scarlet Begonias (B) >, Fire on the Mountain (B), Statesboro Blues (D), Peggy-O (C), Deal (C)",
+      "judge": {
+        "arc": 3,
+        "flow": 4,
+        "variety": 2,
+        "fit": 4,
+        "comment": "Bertha opens strong, the must-include Scarlet > Fire segue is musically natural, and the run time fits 45 minutes, but blowing the big jam in slots two and three leaves the back half flat, and the set leans almost entirely on Jerry-sung tunes with little vocal rotation."
+      },
+      "cost_usd": 0.050992
+    },
+    {
+      "id": "s04",
+      "pass": true,
+      "valid": true,
+      "expect_infeasible": false,
+      "first_try_valid": true,
+      "attempts": 1,
+      "soft_issues": 6,
+      "hard_issues": [],
+      "set_minutes": [
+        50,
+        51
+      ],
+      "setlist": "Set 1: Jack Straw (D) >, I Know You Rider (D), Shady Grove (Dm), Cripple Creek (A), Brown Eyed Women (E), Friend of the Devil (G), Tennessee Jed (C), Peggy-O (C), Deal (C)\nSet 2: Shakedown Street (Dm), Scarlet Begonias (B) >, Fire on the Mountain (B), Melissa (E), Cissy Strut (C) >, Going Down the Road Feeling Bad (E)",
+      "judge": {
+        "arc": 4,
+        "flow": 3,
+        "variety": 4,
+        "fit": 4,
+        "comment": "Both sets have a good shape: Peggy-O sits well as a late-set-one ballad, Deal and the Cissy Strut into Going Down the Road close make strong peaks, and the acoustic-then-electric split fits The Grange Hall, but three straight C-major tunes end set one and the funk-instrumental-to-country-rock segue from Cissy Strut (C) into Going Down the Road (E) needs a deliberate bridge to land."
+      },
+      "cost_usd": 0.07134
+    },
+    {
+      "id": "s05",
+      "pass": true,
+      "valid": true,
+      "expect_infeasible": false,
+      "first_try_valid": true,
+      "attempts": 1,
+      "soft_issues": 6,
+      "hard_issues": [],
+      "set_minutes": [
+        42,
+        42,
+        44
+      ],
+      "setlist": "Set 1: Casey Jones (G), Statesboro Blues (D), Cripple Creek (A), Peggy-O (C), Scarlet Begonias (B) >, Fire on the Mountain (B)\nSet 2: Bertha (C), Shakedown Street (Dm), Tennessee Jed (C), The Weight (A), Cissy Strut (C) >, Going Down the Road Feeling Bad (E)\nSet 3: Jack Straw (D) >, I Know You Rider (D), Use Me (E), Melissa (E), Eyes of the World (E) >, Franklin's Tower (A)",
+      "judge": {
+        "arc": 4,
+        "flow": 3,
+        "variety": 3,
+        "fit": 4,
+        "comment": "Strong openers and peak closers throughout, and Scarlet > Fire honors the set-one jam-vehicle request, but set three stacks three straight E-key tunes, Jack Straw is an odd segue candidate, and the Jerry-heavy song choices and missing midnight moment keep it from feeling like a true New Year's celebration."
+      },
+      "cost_usd": 0.0802
+    },
+    {
+      "id": "s06",
+      "pass": true,
+      "valid": false,
+      "expect_infeasible": true,
+      "first_try_valid": false,
+      "attempts": 3,
+      "soft_issues": 2,
+      "hard_issues": [
+        "Asked for 2 set(s) but got 1."
+      ],
+      "set_minutes": [
+        83
+      ],
+      "setlist": "Set 1: Bertha (C), Tennessee Jed (C), Use Me (E), Sample in a Jar (E), Shady Grove (Dm), Friend of the Devil (G), Cripple Creek (A), Porch Light Blues (E), Jessica (A), Scarlet Begonias (B) >, Fire on the Mountain (B), Going Down the Road Feeling Bad (E)",
+      "judge": null,
+      "cost_usd": 0.18838
+    }
+  ]
+}

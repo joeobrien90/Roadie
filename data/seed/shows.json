@@ -1,0 +1,90 @@
+[
+  {
+    "date": "2026-05-16",
+    "venue": "Blue Note Tavern",
+    "notes": "Season opener. Great crowd.",
+    "sets": [
+      ["bertha", "tennessee-jed", "friend-of-the-devil", "ramble-on-rose", "midnight-rider", "scarlet-begonias>", "fire-on-the-mountain"],
+      ["shakedown-street", "melissa", "use-me", "eyes-of-the-world>", "franklins-tower", "the-weight"]
+    ],
+    "jams": { "scarlet-begonias": 6, "eyes-of-the-world": 7 }
+  },
+  {
+    "date": "2026-06-06",
+    "venue": "Riverside Brewing Co.",
+    "notes": "Small PA, keep volume down.",
+    "sets": [
+      ["jack-straw>", "i-know-you-rider", "brown-eyed-women", "cripple-creek", "shady-grove", "sugaree"],
+      ["feel-like-a-stranger", "statesboro-blues", "porch-light-blues", "cissy-strut>", "going-down-the-road", "casey-jones"]
+    ],
+    "jams": { "sugaree": 5, "feel-like-a-stranger": 6 }
+  },
+  {
+    "date": "2026-06-27",
+    "venue": "Elm Street Summer Fest",
+    "notes": "Festival slot, one 45-minute set.",
+    "sets": [
+      ["bertha", "sample-in-a-jar", "scarlet-begonias>", "fire-on-the-mountain", "use-me", "deal"]
+    ],
+    "jams": { "scarlet-begonias": 4 }
+  },
+  {
+    "date": "2026-07-18",
+    "venue": "Blue Note Tavern",
+    "notes": "",
+    "sets": [
+      ["feel-like-a-stranger", "ramble-on-rose", "midnight-rider", "brown-eyed-women", "dear-prudence"],
+      ["jack-straw", "sugaree", "cissy-strut", "eyes-of-the-world>", "franklins-tower", "deal"]
+    ],
+    "jams": { "dear-prudence": 6, "eyes-of-the-world": 8 }
+  },
+  {
+    "date": "2026-08-08",
+    "venue": "The Grange Hall",
+    "notes": "Mostly acoustic first set by request.",
+    "sets": [
+      ["casey-jones", "peggy-o", "friend-of-the-devil", "shady-grove", "cripple-creek", "melissa", "jessica"],
+      ["shakedown-street", "porch-light-blues", "statesboro-blues", "going-down-the-road", "the-weight"]
+    ],
+    "jams": { "shakedown-street": 7, "porch-light-blues": 4 }
+  },
+  {
+    "date": "2026-08-29",
+    "venue": "Riverside Brewing Co.",
+    "notes": "",
+    "sets": [
+      ["bertha", "tennessee-jed", "use-me", "sample-in-a-jar", "sugaree"],
+      ["scarlet-begonias>", "fire-on-the-mountain", "dear-prudence", "deal"]
+    ],
+    "jams": { "scarlet-begonias": 5 }
+  },
+  {
+    "date": "2026-09-19",
+    "venue": "Blue Note Tavern",
+    "notes": "",
+    "sets": [
+      ["shakedown-street", "brown-eyed-women", "peggy-o", "jack-straw>", "i-know-you-rider", "statesboro-blues"],
+      ["eyes-of-the-world>", "franklins-tower", "melissa", "cissy-strut", "casey-jones", "the-weight"]
+    ],
+    "jams": { "shakedown-street": 6, "eyes-of-the-world": 9 }
+  },
+  {
+    "date": "2026-10-10",
+    "venue": "Elm Street Fall Fest",
+    "notes": "Outdoor stage, cold night.",
+    "sets": [
+      ["jessica", "feel-like-a-stranger", "going-down-the-road", "scarlet-begonias>", "fire-on-the-mountain", "deal"]
+    ],
+    "jams": { "scarlet-begonias": 5 }
+  },
+  {
+    "date": "2026-10-17",
+    "venue": "Riverside Brewing Co.",
+    "notes": "",
+    "sets": [
+      ["casey-jones", "ramble-on-rose", "friend-of-the-devil", "porch-light-blues", "midnight-rider", "jessica"],
+      ["shakedown-street", "sugaree", "use-me", "i-know-you-rider", "the-weight"]
+    ],
+    "jams": { "shakedown-street": 8 }
+  }
+]

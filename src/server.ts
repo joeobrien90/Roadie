@@ -1,0 +1,370 @@
+// HTTP API + static UI. `npm start`, then open http://localhost:3000
+
+import { Hono, type Context } from "hono";
+import { serve } from "@hono/node-server";
+import { serveStatic } from "@hono/node-server/serve-static";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { z } from "zod";
+import { openDb, allSongs, getSongById, playsForSong, recentShows, type DB } from "./db.ts";
+import { dbPathFor, DEMO_PROFILE, listSites, readProfile, rememberDbPath, samePath, saveProfile, SiteProfileSchema, startupDbPath, type SiteProfile } from "./site.ts";
+import { backfillFromSeed, seedDatabase } from "./seed.ts";
+import { config, hasCredentials, PRICING, WEB_SEARCH_USD } from "./config.ts";
+import { AnthropicLLM } from "./llm.ts";
+import { newSession, runAgent, type Session } from "./agent/orchestrator.ts";
+import { PROMPT_VERSION } from "./agent/prompts.ts";
+import { PLANNER_PROMPT_VERSION } from "./setlist/planner.ts";
+import { TOOL_CATALOG } from "./agent/tools.ts";
+import { ingestChart } from "./ingest.ts";
+import { listPendingActions, resolveAction } from "./actions.ts";
+import { getTrace, listTraces, Trace } from "./tracing.ts";
+import { deletePattern, listPatterns, makeDrumTrack, PIECES, savePattern, STYLES, type DrumStyle } from "./drums.ts";
+import { importTracks, parseTrackList, saveSong, songForEditing, type ImportTrack } from "./songbook.ts";
+import { lookupSongFacts, LOOKUP_DOMAINS } from "./lookup.ts";
+import { deleteSetlist, insertSetlist, listGigs, markSetlistPlayed, updateSetlistDetails, updateShowNotes } from "./gigs.ts";
+import { jamSheet, songSheet } from "./jam.ts";
+import * as spotify from "./spotify.ts";
+import { requirePassword } from "./access.ts";
+
+const sessions = new Map<string, Session>();
+
+// The open site. Routes read `db` when they run, so switching sites (Under the
+// Hood > This site) swaps the database for every page without a restart.
+let dbPath = startupDbPath();
+let db = openSite(dbPath);
+
+function openSite(path: string, start?: { seed: boolean; profile?: SiteProfile }): DB {
+  const firstRun = !existsSync(path);
+  const opened = openDb(path);
+  if (firstRun && (start?.seed ?? true)) {
+    const counts = seedDatabase(opened);
+    console.log(`New database ${path}: seeded ${counts.songs} songs and ${counts.shows} shows.`);
+  } else if (!start && readProfile(opened).band_name === DEMO_PROFILE.band_name) {
+    // Only the demo band's songs come from the seed folder.
+    const filled = backfillFromSeed(opened);
+    if (filled) console.log(`Backfilled genre and rating for ${filled} songs.`);
+  }
+  if (start?.profile) saveProfile(opened, start.profile);
+  return opened;
+}
+
+function switchSite(path: string, start?: { seed: boolean; profile?: SiteProfile }) {
+  if (samePath(path, dbPath)) return;
+  const next = openSite(path, start);
+  db.close();
+  db = next;
+  dbPath = path;
+  // Chats and their drafts belong to the band they were about.
+  sessions.clear();
+  rememberDbPath(path);
+  console.log(`Switched to ${path}`);
+}
+const llm = hasCredentials() ? new AnthropicLLM() : null;
+const app = new Hono();
+if (config.demoPassword) requirePassword(app, config.demoPassword, { appName: () => readProfile(db).app_name });
+
+app.get("/api/status", (c) =>
+  c.json({ llm_configured: Boolean(llm), models: config.models, retriever: config.retriever, prompt_version: PROMPT_VERSION }),
+);
+
+// ---------- this site: which database is open, and the names on it ----------
+const siteState = () => ({ open: dbPath, profile: readProfile(db), sites: listSites({ path: dbPath, db }) });
+app.get("/api/site", (c) => c.json(siteState()));
+app.put("/api/site", async (c) => {
+  try {
+    saveProfile(db, await c.req.json());
+    return c.json(siteState());
+  } catch (err) {
+    return c.json({ error: errorMessage(err) }, 400);
+  }
+});
+app.post("/api/site/open", async (c) => {
+  const body = await c.req.json<{ name?: string }>();
+  const target = listSites({ path: dbPath, db }).find((s) => s.name === body.name);
+  if (!target) return c.json({ error: "No database by that name in the data folder." }, 404);
+  switchSite(target.path);
+  return c.json(siteState());
+});
+app.post("/api/sites", async (c) => {
+  const body = await c.req.json<{ name?: string; start?: string; profile?: unknown }>();
+  try {
+    const path = dbPathFor(String(body.name ?? ""));
+    if (existsSync(path)) throw new Error(`There's already a database called ${body.name}. Open it instead, or pick another name.`);
+    switchSite(path, { seed: body.start === "demo", profile: SiteProfileSchema.parse(body.profile) });
+    return c.json(siteState());
+  } catch (err) {
+    return c.json({ error: errorMessage(err) }, 400);
+  }
+});
+
+// What the agent is doing right now in each session, polled by the chat while it waits.
+const progress = new Map<string, { type: string; name: string }>();
+
+app.post("/api/chat", async (c) => {
+  const body = await c.req.json<{ session_id?: string; message?: string }>();
+  if (!llm) {
+    return c.json({ reply: "No API key configured. Add ANTHROPIC_API_KEY to the .env file and restart the server. Everything else (songbook, gigs, drummer, evals) works without it.", cards: [] });
+  }
+  const sessionId = body.session_id || crypto.randomUUID();
+  const session = sessions.get(sessionId) ?? newSession(sessionId);
+  sessions.set(sessionId, session);
+  const onStep = (type: string, name: string) => progress.set(sessionId, { type, name });
+  try {
+    const result = await runAgent({ db, llm, session, onStep }, String(body.message ?? ""));
+    return c.json({ session_id: sessionId, ...result });
+  } catch (err) {
+    console.error(err);
+    return c.json({ session_id: sessionId, reply: `Something went wrong talking to the model: ${err instanceof Error ? err.message : String(err)}`, cards: [] }, 500);
+  } finally {
+    progress.delete(sessionId);
+  }
+});
+app.get("/api/chat/progress/:session", (c) => c.json(progress.get(c.req.param("session")) ?? null));
+
+app.get("/api/songs", (c) => c.json(allSongs(db)));
+app.get("/api/songs/:id", (c) => {
+  const song = getSongById(db, c.req.param("id"));
+  if (!song) return c.json({ error: "not found" }, 404);
+  const sections = db.prepare("SELECT section, text FROM chunks WHERE song_id = ? ORDER BY id").all(song.id);
+  const lyrics = db.prepare("SELECT rights FROM lyrics WHERE song_id = ?").get(song.id);
+  return c.json({ song, sections, plays: playsForSong(db, song.id), lyrics_on_file: lyrics ? String(lyrics.rights) : null });
+});
+
+// One song's lyrics, chords and drums, for the song panel that chat and the songbook open.
+app.get("/api/songs/:id/sheet", (c) => {
+  const sheet = songSheet(db, c.req.param("id"));
+  return sheet.song ? c.json(sheet) : c.json({ error: "not found" }, 404);
+});
+
+// ---------- songbook editing ----------
+const errorMessage = (err: unknown) =>
+  err instanceof z.ZodError ? err.issues.map((i) => `${i.path.join(".") || "input"}: ${i.message}`).join("; ") : err instanceof Error ? err.message : String(err);
+
+app.get("/api/songs/:id/edit", (c) => {
+  const song = songForEditing(db, c.req.param("id"));
+  return song ? c.json(song) : c.json({ error: "not found" }, 404);
+});
+app.post("/api/songs", async (c) => {
+  try {
+    return c.json(saveSong(db, await c.req.json(), { mode: "create" }));
+  } catch (err) {
+    return c.json({ status: "rejected", reasons: [errorMessage(err)] }, 400);
+  }
+});
+app.put("/api/songs/:id", async (c) => {
+  try {
+    return c.json(saveSong(db, await c.req.json(), { mode: "update", id: c.req.param("id") }));
+  } catch (err) {
+    return c.json({ status: "rejected", reasons: [errorMessage(err)] }, 400);
+  }
+});
+
+// Web lookup for the song form's "fill from the web" button. Traced like chat requests.
+app.post("/api/lookup", async (c) => {
+  if (!llm) return c.json({ error: "Web lookup needs ANTHROPIC_API_KEY in .env." }, 400);
+  const body = await c.req.json<{ title?: string; artist?: string }>();
+  if (!body.title?.trim()) return c.json({ error: "title is required" }, 400);
+  const trace = new Trace(null, `lookup: ${body.title}`);
+  try {
+    const facts = await lookupSongFacts(llm, trace, body.title.trim(), body.artist?.trim() || undefined);
+    trace.save(db, JSON.stringify(facts));
+    return c.json(facts);
+  } catch (err) {
+    trace.save(db, `failed: ${errorMessage(err)}`);
+    return c.json({ error: `Couldn't find that song's details: ${errorMessage(err)}` }, 502);
+  }
+});
+
+// ---------- import (pasted list, CSV, or Spotify links) ----------
+app.post("/api/import", async (c) => {
+  const body = await c.req.json<{ text?: string }>();
+  const text = String(body.text ?? "").slice(0, 200_000);
+  const links = spotify.parseSpotifyLinks(text);
+  const tracks: ImportTrack[] = parseTrackList(text);
+  if (links.playlists.length || links.tracks.length) {
+    if (!spotify.spotifyConfigured()) {
+      return c.json({ error: "Spotify links need SPOTIFY_CLIENT_ID in .env (see the README). You can paste the track list or a CSV export instead." }, 400);
+    }
+    try {
+      tracks.push(...(await spotify.fetchSpotifyTracks(links)));
+    } catch (err) {
+      return c.json({ error: errorMessage(err) }, err instanceof spotify.SpotifyError ? 400 : 502);
+    }
+  }
+  if (!tracks.length) return c.json({ error: "Didn't find any songs in that. Paste one per line as 'Artist - Title', a CSV export, or Spotify links." }, 400);
+  return c.json({ found: tracks.length, ...importTracks(db, tracks) });
+});
+
+app.get("/api/spotify/status", (c) =>
+  c.json({ configured: spotify.spotifyConfigured(), connected: spotify.spotifyConnected(), redirect_uri: spotify.redirectUri() }),
+);
+app.get("/api/spotify/login", (c) => {
+  if (!spotify.spotifyConfigured()) return c.text("Add SPOTIFY_CLIENT_ID to .env and restart Roadie first.", 400);
+  return c.redirect(spotify.loginUrl());
+});
+app.get("/api/spotify/callback", async (c) => {
+  try {
+    if (c.req.query("error")) throw new Error(`Spotify said: ${c.req.query("error")}`);
+    await spotify.handleCallback(c.req.query("code"), c.req.query("state"));
+    return c.redirect("/?spotify=connected#library");
+  } catch (err) {
+    return c.text(`Spotify connection failed: ${errorMessage(err)}`, 400);
+  }
+});
+
+// ---------- drum patterns and samples ----------
+app.get("/api/drum-patterns", (c) => c.json(listPatterns(db)));
+app.post("/api/drum-patterns", async (c) => {
+  const body = await c.req.json<{ name?: string; song_id?: string | null; track?: unknown }>();
+  if (!body.name?.trim()) return c.json({ error: "give the pattern a name" }, 400);
+  if (body.song_id && !getSongById(db, body.song_id)) return c.json({ error: "unknown song" }, 400);
+  try {
+    return c.json({ id: savePattern(db, body.name.trim(), body.track, body.song_id || null) });
+  } catch (err) {
+    return c.json({ error: errorMessage(err) }, 400);
+  }
+});
+app.delete("/api/drum-patterns/:id", (c) => c.json({ ok: deletePattern(db, Number(c.req.param("id"))) }));
+
+const SAMPLE_DIR = "public/samples";
+const SAMPLE_EXTS = ["wav", "mp3", "ogg"];
+const sampleFiles = () => (existsSync(SAMPLE_DIR) ? readdirSync(SAMPLE_DIR) : []);
+app.get("/api/samples", (c) =>
+  c.json(
+    Object.fromEntries(
+      PIECES.map((p) => [p, sampleFiles().find((f) => SAMPLE_EXTS.some((e) => f === `${p}.${e}`)) ?? null]).map(([p, f]) => [p, f ? `samples/${f}` : null]),
+    ),
+  ),
+);
+// Volume per piece (0-2, 1 = as recorded) plus a master level, kept next to the samples.
+const MIX_FILE = join(SAMPLE_DIR, "mix.json");
+const MixSchema = z.object({ master: z.number().min(0).max(2), ...Object.fromEntries(PIECES.map((p) => [p, z.number().min(0).max(2)])) }).strict();
+const DEFAULT_MIX = { master: 1, ...Object.fromEntries(PIECES.map((p) => [p, 1])) };
+app.get("/api/mix", (c) => {
+  try {
+    return c.json({ ...DEFAULT_MIX, ...JSON.parse(readFileSync(MIX_FILE, "utf8")) });
+  } catch {
+    return c.json(DEFAULT_MIX);
+  }
+});
+app.put("/api/mix", async (c) => {
+  const parsed = MixSchema.safeParse(await c.req.json());
+  if (!parsed.success) return c.json({ error: "each level must be a number from 0 to 2" }, 400);
+  writeFileSync(MIX_FILE, JSON.stringify(parsed.data, null, 2) + "\n");
+  return c.json(parsed.data);
+});
+
+// ---------- gigs: upcoming (saved setlists) and played (shows) ----------
+// These are the band's own clicks, so they write directly; the agent's writes
+// still go through pending actions and Confirm.
+const gigRoute = (fn: (id: number, body: unknown) => unknown) => async (c: Context) => {
+  const body = c.req.method === "DELETE" ? {} : await c.req.json().catch(() => ({}));
+  try {
+    return c.json({ ok: true, result: fn(Number(c.req.param("id")), body) });
+  } catch (err) {
+    return c.json({ ok: false, error: errorMessage(err) }, 400);
+  }
+};
+app.get("/api/gigs", (c) => c.json(listGigs(db)));
+app.post("/api/setlists", gigRoute((_id, body) => ({ id: insertSetlist(db, body) })));
+app.put("/api/setlists/:id", gigRoute((id, body) => updateSetlistDetails(db, id, body)));
+app.delete("/api/setlists/:id", gigRoute((id) => deleteSetlist(db, id)));
+app.post("/api/setlists/:id/played", gigRoute((id, body) => markSetlistPlayed(db, id, body)));
+app.put("/api/shows/:id/notes", gigRoute((id, body) => updateShowNotes(db, id, (body as { notes?: unknown }).notes)));
+// Jam mode: the whole setlist with charts, lyrics on file, links and a drum loop per song. Read-only, no model.
+app.get("/api/jam/:id", (c) => {
+  const sheet = jamSheet(db, Number(c.req.param("id")));
+  return sheet ? c.json(sheet) : c.json({ error: "No such setlist." }, 404);
+});
+
+app.get("/api/shows", (c) => c.json(recentShows(db, { limit: 50 })));
+app.get("/api/setlists", (c) =>
+  c.json(db.prepare("SELECT * FROM setlists ORDER BY created_at DESC").all().map((r) => ({ ...r, body: JSON.parse(String(r.body)) }))),
+);
+
+app.get("/api/actions", (c) => c.json(listPendingActions(db)));
+app.post("/api/actions/:id/:decision", (c) => {
+  const decision = c.req.param("decision");
+  if (decision !== "confirm" && decision !== "reject") return c.json({ ok: false, message: "decision must be confirm or reject" }, 400);
+  return c.json(resolveAction(db, c.req.param("id"), decision));
+});
+
+app.post("/api/upload", async (c) => {
+  const body = await c.req.json<{ filename?: string; content?: string }>();
+  if (!body.content || body.content.length > 100_000) return c.json({ status: "rejected", reasons: ["empty or too large"] }, 400);
+  return c.json(ingestChart(db, String(body.filename ?? "upload.md").slice(0, 120), body.content));
+});
+app.get("/api/uploads", (c) =>
+  c.json(db.prepare("SELECT * FROM uploads WHERE filename NOT IN (SELECT source_file FROM songs WHERE source_file IS NOT NULL) OR status != 'indexed' ORDER BY created_at DESC LIMIT 20").all()),
+);
+app.get("/api/demo-uploads", (c) => {
+  const dir = "data/demo-uploads";
+  return c.json(readdirSync(dir).map((f) => ({ filename: f, content: readFileSync(join(dir, f), "utf8") })));
+});
+
+app.get("/api/drums", (c) => {
+  const style = (c.req.query("style") ?? "rock") as DrumStyle;
+  if (!STYLES.includes(style)) return c.json({ error: `style must be one of ${STYLES.join(", ")}` }, 400);
+  return c.json(makeDrumTrack({ style, bpm: Number(c.req.query("bpm") ?? 100), bars: Number(c.req.query("bars") ?? 8) }));
+});
+
+app.get("/api/traces", (c) => c.json(listTraces(db)));
+app.get("/api/traces/:id", (c) => {
+  const trace = getTrace(db, c.req.param("id"));
+  return trace ? c.json(trace) : c.json({ error: "not found" }, 404);
+});
+
+app.get("/api/evals", (c) => {
+  const dir = "evals/results";
+  if (!existsSync(dir)) return c.json([]);
+  const files = readdirSync(dir).filter((f) => f.endsWith(".json")).sort().reverse().slice(0, 20);
+  return c.json(files.map((f) => ({ file: f, ...JSON.parse(readFileSync(join(dir, f), "utf8")) })));
+});
+
+// Everything the how-it-works page shows, read from the running app so it can't drift.
+app.get("/api/how", (c) => {
+  const count = (table: string) => Number(db.prepare(`SELECT count(*) AS n FROM ${table}`).get()!.n);
+  const datasets = Object.fromEntries(
+    readdirSync("evals/datasets")
+      .filter((f) => f.endsWith(".jsonl"))
+      .map((f) => [f.replace(".jsonl", ""), readFileSync(join("evals/datasets", f), "utf8").split("\n").filter((l) => l.trim()).length]),
+  );
+  // Every run's summary (oldest first), so the page can quote real numbers for the current setup.
+  const evalRuns = existsSync("evals/results")
+    ? readdirSync("evals/results")
+        .filter((f) => f.endsWith(".json"))
+        .sort()
+        .map((f) => {
+          const run = JSON.parse(readFileSync(join("evals/results", f), "utf8"));
+          return { suite: run.suite, label: run.label, started_at: run.started_at, summary: run.summary, models: run.models ?? null };
+        })
+    : [];
+  return c.json({
+    models: config.models,
+    pricing: PRICING,
+    web_search_usd: WEB_SEARCH_USD,
+    prompt_versions: { agent: PROMPT_VERSION, planner: PLANNER_PROMPT_VERSION },
+    retriever: config.retriever,
+    limits: { agent_max_iterations: config.agentMaxIterations, planner_max_attempts: config.plannerMaxAttempts, max_input_chars: config.maxInputChars },
+    tools: TOOL_CATALOG(),
+    data: {
+      songs: count("songs"),
+      chunks: count("chunks"),
+      lyrics: count("lyrics"),
+      shows: count("shows"),
+      drum_patterns: count("drum_patterns"),
+      traces: count("traces"),
+      quarantined_uploads: Number(db.prepare("SELECT count(*) AS n FROM uploads WHERE status = 'quarantined'").get()!.n),
+    },
+    lookup_domains: LOOKUP_DOMAINS,
+    drum_styles: STYLES,
+    datasets,
+    eval_runs: evalRuns,
+  });
+});
+
+app.use("/*", serveStatic({ root: "./public" }));
+
+serve({ fetch: app.fetch, port: config.port }, (info) => {
+  console.log(`Roadie running at http://localhost:${info.port}  (LLM ${llm ? "configured" : "NOT configured: add ANTHROPIC_API_KEY to .env"})`);
+});

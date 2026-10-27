@@ -1,0 +1,150 @@
+{
+  "suite": "retrieval",
+  "label": "baseline-vector",
+  "started_at": "2026-10-22T14:38:41.696Z",
+  "prompt_version": "agent-v1",
+  "models": {
+    "agent": "claude-opus-5-5",
+    "planner": "claude-opus-5-5",
+    "guard": "claude-opus-5-5",
+    "judge": "claude-opus-5-5"
+  },
+  "summary": {
+    "retriever": "vector",
+    "n": 36,
+    "hit_at_1": 0.6944444444444444,
+    "hit_at_3": 0.75,
+    "mrr": 0.7291666666666666,
+    "section_at_1": 0.6111111111111112,
+    "paraphrase_hit_at_3": 0.375
+  },
+  "by_tag": {
+    "all": {
+      "n": 36,
+      "hit_at_1": 0.6944444444444444,
+      "hit_at_3": 0.75
+    },
+    "keyword": {
+      "n": 28,
+      "hit_at_1": 0.7857142857142857,
+      "hit_at_3": 0.8571428571428571
+    },
+    "paraphrase": {
+      "n": 8,
+      "hit_at_1": 0.375,
+      "hit_at_3": 0.375
+    }
+  },
+  "misses": [
+    {
+      "id": "r07",
+      "query": "Which song needs a guitar change for slide in open E?",
+      "expected": "statesboro-blues",
+      "got": [
+        "melissa",
+        "statesboro-blues",
+        "cissy-strut"
+      ]
+    },
+    {
+      "id": "r09",
+      "query": "Who has a bass solo in the middle jam?",
+      "expected": "eyes-of-the-world",
+      "got": [
+        "statesboro-blues",
+        "cissy-strut",
+        "sample-in-a-jar"
+      ]
+    },
+    {
+      "id": "r20",
+      "query": "Which slow song is good for bringing the room down before a big closer?",
+      "expected": "melissa",
+      "got": [
+        "deal",
+        "casey-jones",
+        "peggy-o"
+      ]
+    },
+    {
+      "id": "r24",
+      "query": "Which song is Marcus's favorite to play?",
+      "expected": "ramble-on-rose",
+      "got": [
+        "porch-light-blues",
+        "feel-like-a-stranger",
+        "shakedown-street"
+      ]
+    },
+    {
+      "id": "r27",
+      "query": "keep the stage volume down at the brewery",
+      "expected": "bertha",
+      "got": [
+        "deal",
+        "bertha",
+        "sample-in-a-jar"
+      ]
+    },
+    {
+      "id": "r28",
+      "query": "which song should we skip a verse on if we're running long",
+      "expected": "friend-of-the-devil",
+      "got": [
+        "casey-jones",
+        "dear-prudence",
+        "deal"
+      ]
+    },
+    {
+      "id": "r29",
+      "query": "the tune where every member of the group gets a turn at the mic",
+      "expected": "the-weight",
+      "got": [
+        "deal",
+        "statesboro-blues",
+        "midnight-rider"
+      ]
+    },
+    {
+      "id": "r30",
+      "query": "which number features ragtime-style keyboard",
+      "expected": "ramble-on-rose",
+      "got": [
+        "use-me",
+        "cissy-strut",
+        "bathtub-gin"
+      ]
+    },
+    {
+      "id": "r31",
+      "query": "a gentle number to calm the crowd",
+      "expected": "melissa",
+      "got": [
+        "deal",
+        "the-weight",
+        "porch-light-blues"
+      ]
+    },
+    {
+      "id": "r32",
+      "query": "the composition our bassist penned",
+      "expected": "porch-light-blues",
+      "got": [
+        "dear-prudence",
+        "cissy-strut",
+        "statesboro-blues"
+      ]
+    },
+    {
+      "id": "r33",
+      "query": "which song has the percussionist alone before the groove kicks in",
+      "expected": "shakedown-street",
+      "got": [
+        "cissy-strut",
+        "use-me",
+        "cissy-strut"
+      ]
+    }
+  ]
+}

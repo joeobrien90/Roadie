@@ -1,0 +1,120 @@
+{
+  "suite": "retrieval",
+  "label": "baseline-hybrid",
+  "started_at": "2026-10-22T14:38:41.982Z",
+  "prompt_version": "agent-v1",
+  "models": {
+    "agent": "claude-opus-5-5",
+    "planner": "claude-opus-5-5",
+    "guard": "claude-opus-5-5",
+    "judge": "claude-opus-5-5"
+  },
+  "summary": {
+    "retriever": "hybrid",
+    "n": 36,
+    "hit_at_1": 0.7777777777777778,
+    "hit_at_3": 0.8611111111111112,
+    "mrr": 0.8148148148148148,
+    "section_at_1": 0.6388888888888888,
+    "paraphrase_hit_at_3": 0.625
+  },
+  "by_tag": {
+    "all": {
+      "n": 36,
+      "hit_at_1": 0.7777777777777778,
+      "hit_at_3": 0.8611111111111112
+    },
+    "keyword": {
+      "n": 28,
+      "hit_at_1": 0.8571428571428571,
+      "hit_at_3": 0.9285714285714286
+    },
+    "paraphrase": {
+      "n": 8,
+      "hit_at_1": 0.5,
+      "hit_at_3": 0.625
+    }
+  },
+  "misses": [
+    {
+      "id": "r09",
+      "query": "Who has a bass solo in the middle jam?",
+      "expected": "eyes-of-the-world",
+      "got": [
+        "cissy-strut",
+        "shakedown-street",
+        "statesboro-blues"
+      ]
+    },
+    {
+      "id": "r20",
+      "query": "Which slow song is good for bringing the room down before a big closer?",
+      "expected": "melissa",
+      "got": [
+        "the-weight",
+        "peggy-o",
+        "melissa"
+      ]
+    },
+    {
+      "id": "r24",
+      "query": "Which song is Marcus's favorite to play?",
+      "expected": "ramble-on-rose",
+      "got": [
+        "statesboro-blues",
+        "ramble-on-rose",
+        "tennessee-jed"
+      ]
+    },
+    {
+      "id": "r28",
+      "query": "which song should we skip a verse on if we're running long",
+      "expected": "friend-of-the-devil",
+      "got": [
+        "casey-jones",
+        "sample-in-a-jar",
+        "long-way-home"
+      ]
+    },
+    {
+      "id": "r29",
+      "query": "the tune where every member of the group gets a turn at the mic",
+      "expected": "the-weight",
+      "got": [
+        "cripple-creek",
+        "deal",
+        "eyes-of-the-world"
+      ]
+    },
+    {
+      "id": "r30",
+      "query": "which number features ragtime-style keyboard",
+      "expected": "ramble-on-rose",
+      "got": [
+        "shady-grove",
+        "use-me",
+        "cripple-creek"
+      ]
+    },
+    {
+      "id": "r32",
+      "query": "the composition our bassist penned",
+      "expected": "porch-light-blues",
+      "got": [
+        "dear-prudence",
+        "cissy-strut",
+        "statesboro-blues"
+      ]
+    },
+    {
+      "id": "r34",
+      "query": "what happens to the tempo at the finish of the locomotive song",
+      "expected": "casey-jones",
+      "got": [
+        "brown-eyed-women",
+        "casey-jones",
+        "going-down-the-road"
+      ]
+    }
+  ]
+}

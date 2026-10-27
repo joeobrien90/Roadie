@@ -1,0 +1,220 @@
+{
+  "suite": "qa",
+  "label": "haiku55",
+  "started_at": "2026-10-22T19:10:26.010Z",
+  "prompt_version": "agent-v2.1",
+  "models": {
+    "agent": "claude-haiku-5-5",
+    "planner": "claude-haiku-5-5",
+    "guard": "claude-opus-5-5",
+    "judge": "claude-opus-5-5",
+    "lookup": "claude-haiku-5-5"
+  },
+  "summary": {
+    "cases": 14,
+    "accuracy": 1,
+    "grounded_rate": 1,
+    "avg_cost_usd": 0.0002,
+    "p50_seconds": 1.7,
+    "p95_seconds": 3.5
+  },
+  "cases": [
+    {
+      "id": "q01",
+      "question": "Who takes the first solo on Tennessee Jed?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "get_song"
+      ],
+      "reply": "The first solo on Tennessee Jed is Sam (lead guitar). Priya takes the second solo on piano.",
+      "cost_usd": 0.00018918,
+      "ms": 1652
+    },
+    {
+      "id": "q02",
+      "question": "How do we end Franklin's Tower?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "get_song"
+      ],
+      "reply": "Franklin's Tower ends on a cue from Theo: he hits the ride bell four times, and everyone lands together on A after the fourth hit. (From the band's chart.)",
+      "cost_usd": 0.00019388,
+      "ms": 1320
+    },
+    {
+      "id": "q03",
+      "question": "What key do we play Scarlet Begonias in, and does Dana use a capo?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "get_song"
+      ],
+      "reply": "Scarlet Begonias is in B. According to the chart, Dana plays it with a capo on 2 using A shapes, which puts the band in B.",
+      "cost_usd": 0.00020088000000000001,
+      "ms": 1742
+    },
+    {
+      "id": "q04",
+      "question": "Who sings the third verse of The Weight?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "get_song"
+      ],
+      "reply": "Priya sings verse 3 of The Weight. The chart (The Weight, Band notes) has Dana on verse 1, Sam on verse 2, Priya on verse 3, Marcus on verse 4, and Theo on verse 5. Everyone sings the choruses.",
+      "cost_usd": 0.00022868,
+      "ms": 1555
+    },
+    {
+      "id": "q05",
+      "question": "Why did we shelve Althea?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "get_song",
+        "search_library"
+      ],
+      "reply": "Althea was shelved because Sam still isn't happy with the vocal arrangement. The band notes say not to put it in setlists until you've rehearsed it again. It was worked up in the spring, and it has never been logged at a show.",
+      "cost_usd": 0.00025257999999999997,
+      "ms": 3544
+    },
+    {
+      "id": "q06",
+      "question": "When did we last play Fire on the Mountain?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "song_history"
+      ],
+      "reply": "Your last show with Fire on the Mountain was 2026-10-10 at Elm Street Fall Fest, set 1.",
+      "cost_usd": 0.00016138,
+      "ms": 1647
+    },
+    {
+      "id": "q07",
+      "question": "Which of our jam vehicles are in the key of E?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "list_songs"
+      ],
+      "reply": "Two of your jam vehicles are in E:\n\n- Eyes of the World (Grateful Dead): 120 bpm, about 13 min, sung by Priya, rated 5/5\n- Porch Light Blues (Little City Pigeons): 94 bpm, about 7 min, sung by Marcus, rated 5/5",
+      "cost_usd": 0.00021188,
+      "ms": 1537
+    },
+    {
+      "id": "q08",
+      "question": "Which songs are we still learning?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "list_songs"
+      ],
+      "reply": "Two songs are still in learning:\n\n- Bathtub Gin (Phish): key of C, 128 BPM, about 12 min, jam vehicle, sung by Sam\n- Long Way Home (Little City Pigeons): key of G, 108 BPM, about 6 min, sung by Priya",
+      "cost_usd": 0.00018848,
+      "ms": 1795
+    },
+    {
+      "id": "q09",
+      "question": "How many times have we played Shakedown Street at shows?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "song_history"
+      ],
+      "reply": "Shakedown Street has been played 4 times at shows:\n\n- 2026-10-17, Riverside Brewing Co., set 2 (8 min jam)\n- 2026-09-19, Blue Note Tavern, set 1 (6 min jam)\n- 2026-08-08, The Grange Hall, set 2 (7 min jam)\n- 2026-05-16, Blue Note Tavern, set 2",
+      "cost_usd": 0.00020837999999999998,
+      "ms": 3332
+    },
+    {
+      "id": "q10",
+      "question": "What does Sam need before Statesboro Blues?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "get_song"
+      ],
+      "reply": "Sam needs a guitar change before Statesboro Blues. He plays slide in open E tuning, so give him about 30 seconds to retune or swap guitars. (Source: the band's Statesboro Blues chart.)",
+      "cost_usd": 0.00022938,
+      "ms": 2769
+    },
+    {
+      "id": "q11",
+      "question": "Does Sam use a capo on Bertha?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "get_song"
+      ],
+      "reply": "The Bertha chart doesn't mention a capo, so I can't say whether Sam uses one. It lists the key as C, the chords, the solo order (Sam, then Priya on organ), and the ending, but nothing about capo use.",
+      "cost_usd": 0.00021558000000000002,
+      "ms": 1810
+    },
+    {
+      "id": "q12",
+      "question": "What tempo do we play Use Me at?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "get_song"
+      ],
+      "reply": "We play Use Me at 96 BPM in 4/4, in the key of E. It's a funk groove, about 6 minutes long (per the songbook chart).",
+      "cost_usd": 0.00018648000000000002,
+      "ms": 1951
+    },
+    {
+      "id": "q13",
+      "question": "Who starts Use Me by themselves?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "get_song"
+      ],
+      "reply": "Priya starts it alone. Per the Use Me chart, she plays the clavinet riff by herself for 2 bars before the rest of the band comes in.",
+      "cost_usd": 0.00018598000000000003,
+      "ms": 1679
+    },
+    {
+      "id": "q14",
+      "question": "Where did we play on August 8th?",
+      "pass": true,
+      "grounded": true,
+      "missing": [],
+      "forbidden": [],
+      "tools": [
+        "song_history"
+      ],
+      "reply": "On August 8, 2026, you played at The Grange Hall. The show notes say the first set was mostly acoustic by request.",
+      "cost_usd": 0.00029068000000000003,
+      "ms": 2760
+    }
+  ]
+}

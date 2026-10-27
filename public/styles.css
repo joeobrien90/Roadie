@@ -1,0 +1,832 @@
+/* Roadie: a mimeographed tour book. Turquoise card stock, one olive-black
+   ink, paper grain, letterpress slab, typewriter body, handwritten notes.
+   The band writes by hand; Roadie types back. */
+
+/* Mantana by Fontada: free for personal use (fontspace.com/mantana-font-f84499). */
+@font-face {
+  font-family: "Mantana";
+  src: url("fonts/mantana.otf") format("opentype");
+  font-display: swap;
+}
+
+:root {
+  /* The two print colors. The paper button swaps these; everything else derives. */
+  --card: #8ed5db;
+  --ink: #37351f;
+  --card-deep: color-mix(in srgb, var(--card) 84%, var(--ink));
+  --card-light: color-mix(in srgb, var(--card) 62%, white);
+  --ink-soft: color-mix(in srgb, var(--ink) 74%, transparent);
+  --ink-faint: color-mix(in srgb, var(--ink) 16%, transparent);
+
+  --display: "Mantana", "Alfa Slab One", Georgia, serif;
+  --slab: "Alfa Slab One", "Rockwell", Georgia, serif;
+  --type: "Special Elite", "Courier New", monospace;
+  --mono: "Courier Prime", "Courier New", monospace;
+  --hand: "Reenie Beanie", "Segoe Print", cursive;
+
+  /* Hand-drawn ellipse used to circle things, like a pen mark on a page. */
+  --circle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M18 34 C 14 12, 120 4, 178 16 C 204 24, 190 52, 110 55 C 52 58, 6 50, 12 30 C 15 20, 40 12, 70 10' fill='none' stroke='%2337351f' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  /* A wobbly rule for dividers. */
+  --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 8' preserveAspectRatio='none'%3E%3Cpath d='M1 4 C 30 1, 50 7, 80 4 S 140 2, 170 5 S 240 7, 299 3' fill='none' stroke='%2337351f' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+* { box-sizing: border-box; }
+html { background: var(--card); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--card);
+  color: var(--ink);
+  font: 400 17px/1.55 var(--type);
+}
+
+/* Paper grain + uneven ink, laid over everything like it was printed on. */
+body::before, body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+/* Fine ink speckle (alpha driven by the noise's red channel). */
+body::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.22 0 0 0 0 0.21 0 0 0 0 0.12 2.4 0 0 0 -1.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  opacity: 0.7;
+  mix-blend-mode: multiply;
+}
+/* Mottled card stock: pale fibers and uneven dye, plus light flecks in the ink. */
+body::after {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 2.6 0 0 0 -1.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='1000'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.9 0 0 0 0 1 0 0 0 0 1 1.5 0 0 0 -0.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
+  /* Stretch the mottling over the whole viewport so its tile edges never show. */
+  background-size: 240px 240px, cover;
+  background-repeat: repeat, no-repeat;
+  opacity: 0.5;
+}
+
+/* ---------- type ---------- */
+h1, h2, h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+  margin: 0 0 0.6rem;
+  filter: url(#ink-rough);
+}
+h2 { font-size: clamp(1.9rem, 4vw, 2.6rem); }
+h3 { font-size: 1.25rem; margin-top: 2.2rem; }
+p { margin: 0 0 0.8rem; }
+code { font-family: var(--mono); font-size: 0.9em; }
+a { color: var(--ink); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+strong { font-weight: 400; background: linear-gradient(transparent 62%, var(--card-deep) 62%, var(--card-deep) 92%, transparent 92%); }
+.scrawl { font-family: var(--hand); font-size: 2rem; line-height: 1; color: var(--ink); }
+.scrawl.small { font-size: 1.55rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+:focus-visible { outline: 2px dashed var(--ink); outline-offset: 4px; }
+
+/* A box drawn by hand: the border lives on a wobbly pseudo-element so the
+   text inside stays crisp. */
+.inked { position: relative; padding: 1.1rem 1.25rem; }
+.inked::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2.5px solid var(--ink);
+  filter: url(#hand-line);
+  pointer-events: none;
+}
+
+/* ---------- controls ---------- */
+button, select, input, textarea { font: inherit; color: inherit; }
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0.15rem 0.1rem;
+  font-family: var(--type);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+button:hover { text-decoration-style: wavy; }
+button:disabled { opacity: 0.45; cursor: progress; }
+
+/* Rubber-stamped action: a splotch of ink, card-colored letters, slightly crooked.
+   The splotch is a stretched SVG mask on ::before, so the button's own box (and
+   its focus outline) stays a plain rectangle. Four shapes, each with a fleck of
+   spatter, so no two stamps in a row look alike. */
+:root {
+  /* Tall at the left, sagging in the middle of the top, two flecks off the right. */
+  --blob-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80' preserveAspectRatio='none'%3E%3Cpath d='M4 40C2 14 26 2 52 6C72 9 84 24 104 19C128 13 150 12 172 17C194 22 200 36 194 48C188 62 176 70 150 67C124 64 112 80 86 78C58 76 34 80 16 70C6 64 5 54 4 40ZM196 8a3.2 3 0 1 1-.1 0ZM184 4a1.8 1.6 0 1 1-.1 0Z'/%3E%3C/svg%3E");
+  /* A peanut: pinched at the waist, fleck below the left end. */
+  --blob-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80' preserveAspectRatio='none'%3E%3Cpath d='M6 38C4 16 30 4 56 10C76 15 90 25 108 21C132 15 160 2 184 12C200 20 200 52 186 66C170 80 146 70 124 63C104 58 92 76 66 76C38 76 8 66 6 38ZM5 74a3.5 3 0 1 1-.1 0Z'/%3E%3C/svg%3E");
+  /* A flat-topped rock with a knuckle bottom right. */
+  --blob-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80' preserveAspectRatio='none'%3E%3Cpath d='M10 24C16 8 46 12 70 8C98 3 128 12 150 6C176 0 198 14 196 34C194 46 182 52 190 64C197 78 168 80 150 72C136 66 122 78 98 76C70 74 40 80 20 68C4 58 6 38 10 24ZM110 2a2.6 2 0 1 1-.1 0Z'/%3E%3C/svg%3E");
+  /* A wedge that rises to the right, fleck above the left. */
+  --blob-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 80' preserveAspectRatio='none'%3E%3Cpath d='M6 52C4 38 18 28 40 24C64 20 84 10 112 6C142 2 176 0 192 14C202 24 198 50 190 64C180 78 150 76 124 74C96 72 66 80 40 76C16 72 8 64 6 52ZM12 12a4 3.5 0 1 1-.1 0Z'/%3E%3C/svg%3E");
+}
+.stamp {
+  --blob: var(--blob-1);
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  font-family: var(--slab);
+  letter-spacing: 0.12em;
+  background: none;
+  color: var(--card);
+  text-decoration: none;
+  padding: 0.6rem 1.6rem 0.5rem;
+  transform: rotate(-1.5deg);
+  transition: transform 0.25s;
+  filter: url(#ink-rough);
+  cursor: pointer;
+}
+.stamp::before {
+  content: "";
+  position: absolute;
+  inset: -0.35rem -0.55rem;
+  z-index: -1;
+  background: var(--ink);
+  mask: var(--blob) center / 100% 100% no-repeat;
+  transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+/* Not every stamp landed the same way. */
+.stamp:nth-of-type(2n) { --blob: var(--blob-2); transform: rotate(1deg); }
+.stamp:nth-of-type(3n) { --blob: var(--blob-3); transform: rotate(-0.5deg); }
+.stamp:nth-of-type(5n) { --blob: var(--blob-4); transform: rotate(1.8deg); }
+.stamp:hover { text-decoration: none; transform: rotate(0.5deg); }
+.stamp:hover::before { transform: scale(1.06, 1.12) rotate(-2deg) skewX(-4deg); }
+.stamp:active::before { transform: scale(0.97); }
+#send-btn { display: inline-flex; align-items: center; gap: 0.55rem; }
+#send-btn .spiral { width: 1.7em; height: 1.7em; margin: -0.3em 0; }
+#send-btn .spiral { transition: transform 0.4s; }
+#send-btn:hover .spiral { transform: rotate(-200deg); }
+/* Ghost stamp: just the splotch's outline (the shape minus a slightly smaller copy). */
+.stamp.ghost { color: var(--ink); }
+.stamp.ghost::before {
+  mask: var(--blob) center / 100% 100% no-repeat, var(--blob) center / calc(100% - 6px) calc(100% - 6px) no-repeat;
+  mask-composite: exclude;
+}
+
+select, input[type="search"] {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  padding: 0.15rem 0.2rem;
+  font-family: var(--type);
+}
+input[type="range"] { accent-color: var(--ink); }
+input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.file-stamp { position: relative; font-size: 0.85rem; }
+.file-stamp:focus-within { outline: 2px dashed var(--ink); outline-offset: 4px; }
+
+/* ---------- page ---------- */
+.sheet { max-width: 1080px; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 3rem) 3rem; position: relative; }
+
+.masthead {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: end;
+  gap: 1.5rem;
+  padding-bottom: 1rem;
+}
+/* The band's drawings (public/art) are masks, so they print in whatever ink the paper uses. */
+.ink-art {
+  display: inline-block;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--art) center / contain no-repeat;
+  mask: var(--art) center / contain no-repeat;
+}
+.logo { --art: url("art/flower.png"); width: clamp(130px, 22vw, 240px); aspect-ratio: 296 / 324; transform: rotate(-8deg); align-self: center; }
+.spiral { --art: url("art/spiral.png"); width: 1.15em; height: 1.15em; vertical-align: -0.2em; }
+.flower-spin { --art: url("art/flower-loose.png"); width: 3.2rem; height: 3.2rem; animation: twirl 2.4s steps(10) infinite; }
+/* Stepped, like a flip-book drawn by hand. */
+@keyframes twirl {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(180deg) scale(0.86); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+.title-block { min-width: 0; }
+.title {
+  font-size: clamp(4rem, 13vw, 9.5rem);
+  letter-spacing: 0.05em;
+  margin: 0;
+  transform: rotate(-1deg);
+}
+/* Each letter set by hand: a touch high or low, a little crooked, uneven gaps. */
+.title span { display: inline-block; }
+.title span:nth-child(6n+1) { transform: translateY(0.02em) rotate(-2deg); margin-right: 0.01em; }
+.title span:nth-child(6n+2) { transform: translateY(-0.035em) rotate(1.5deg) scale(1.03); margin-right: -0.015em; }
+.title span:nth-child(6n+3) { transform: translateY(0.015em) rotate(-0.5deg) scale(0.97); margin-right: 0.02em; }
+.title span:nth-child(6n+4) { transform: translateY(-0.02em) rotate(2deg); margin-right: 0.03em; }
+.title span:nth-child(6n+5) { transform: translateY(0.03em) rotate(-1deg) scale(1.02, 0.98); margin-right: 0.005em; }
+.title span:nth-child(6n) { transform: translateY(-0.01em) rotate(2.5deg) scale(0.98); }
+.subtitle {
+  font-family: var(--display);
+  font-size: clamp(1.2rem, 2.8vw, 2rem);
+  letter-spacing: 0.04em;
+  margin: 0.4rem 0 0 0.3rem;
+  filter: url(#ink-rough);
+}
+.margin-note {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  margin: 0;
+  display: flex;
+  gap: 0.2rem;
+  align-self: start;
+  font-family: var(--hand);
+  font-size: 1.9rem;
+  line-height: 1;
+}
+.margin-note .caps { font-family: var(--type); font-size: 1.35rem; letter-spacing: 0.08em; }
+
+.contents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  padding: 0.9rem 0 0.7rem;
+  margin-bottom: 2rem;
+  background: var(--squiggle) bottom / 100% 8px no-repeat, var(--squiggle) top / 100% 8px no-repeat;
+}
+.nav-btn { text-decoration: none; font-size: 1.05rem; padding: 0.45rem 1.05rem; }
+.nav-btn:hover { text-decoration: underline wavy; }
+.nav-btn[aria-current="page"] { background: var(--circle) center / 100% 100% no-repeat; }
+
+main { min-width: 0; }
+.view[hidden] { display: none !important; }
+.view-head { display: flex; align-items: baseline; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.view-head h2 { margin: 0; }
+.view-head .scrawl { margin: 0; }
+
+.colophon {
+  margin-top: 3rem;
+  padding-top: 0.8rem;
+  background: var(--squiggle) top / 100% 8px no-repeat;
+  font-family: var(--hand);
+  font-size: 1.5rem;
+  line-height: 1.1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+/* Tiny paper-color switch: a swatch of the current ink on the current paper. */
+.paper-swap { font-family: var(--hand); font-size: 1.3rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.45rem; }
+.paper-swap:hover { text-decoration: underline wavy; }
+.paper-swap i { width: 1.05rem; height: 1.05rem; border-radius: 50%; background: radial-gradient(circle at 50% 50%, var(--ink) 0 34%, var(--card-light) 36%); box-shadow: 0 0 0 1.5px var(--ink); }
+
+/* ---------- chat ---------- */
+#view-chat { max-width: 760px; }
+.chat-log { min-height: 40vh; padding-bottom: 1rem; }
+.chat-empty .scrawl { font-size: clamp(2.2rem, 5vw, 3.2rem); transform: rotate(-2deg); margin: 0.5rem 0 1.5rem; }
+.suggestions { display: grid; gap: 0.6rem; }
+.suggestions button {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  text-align: left;
+  text-decoration: none;
+  line-height: 1.4;
+}
+.suggestions button .spiral { width: 1.6rem; height: 1.6rem; margin-top: -0.1rem; transition: transform 0.4s; }
+.suggestions button:hover { text-decoration: underline wavy; }
+.suggestions button:hover .spiral { transform: rotate(-200deg); }
+
+.msg { margin: 1.6rem 0; }
+.msg.user {
+  font-family: var(--hand);
+  font-size: 2rem;
+  line-height: 1.05;
+  text-align: right;
+  margin-left: 15%;
+  transform: rotate(-1.2deg);
+  white-space: pre-wrap;
+}
+.msg.bot .text p { margin: 0 0 0.7rem; }
+.msg.bot .text ul, .md ul { margin: 0 0 0.7rem; padding-left: 1.3rem; list-style: "–  "; }
+.msg.bot .text li.nested, .md li.nested { margin-left: 1.3rem; list-style: "·  "; }
+.md p { margin: 0 0 0.7rem; }
+.msg .meta { font-family: var(--hand); font-size: 1.4rem; margin-top: 0.3rem; color: var(--ink-soft); }
+.msg .meta button { font-family: var(--hand); font-size: 1.4rem; }
+.guard-flag { font-family: var(--hand); font-size: 1.45rem; margin-top: 0.4rem; transform: rotate(-0.8deg); }
+.guard-flag::before { content: "✎ "; }
+.thinking { display: flex; align-items: center; gap: 0.8rem; font-family: var(--hand); font-size: 1.7rem; line-height: 1.1; }
+
+.composer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  padding: 1rem 0 1.2rem;
+  background: var(--card);
+}
+.composer textarea {
+  flex: 1;
+  resize: none;
+  min-height: 2.8rem;
+  max-height: 10rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 2.5px solid var(--ink);
+  font-family: var(--hand);
+  font-size: 1.9rem;
+  line-height: 1.1;
+  padding: 0.2rem 0.1rem;
+}
+.composer textarea::placeholder { color: var(--ink-soft); }
+.composer textarea:focus { outline: none; border-bottom-style: dashed; }
+
+/* ---------- cards inside replies ---------- */
+.sources { font-family: var(--mono); font-size: 0.82rem; color: var(--ink-soft); margin-top: 0.3rem; }
+.sources::before { content: "from the charts: "; font-family: var(--hand); font-size: 1.35rem; color: var(--ink); }
+
+.setlist-sheet {
+  margin: 1.4rem 0 1rem;
+  max-width: 31rem;
+  transform: rotate(-1deg);
+}
+.setlist-sheet h3 { margin: 0 0 0.2rem; font-size: 1.15rem; }
+.setlist-sheet .set-head { font-family: var(--slab); letter-spacing: 0.1em; margin: 1rem 0 0.1rem; display: flex; justify-content: space-between; filter: url(#ink-rough); }
+.setlist-sheet .set-head span:last-child { font-family: var(--hand); font-size: 1.5rem; letter-spacing: 0; }
+.setlist-sheet ol { list-style: none; padding: 0; margin: 0; font-family: var(--hand); font-size: 2.05rem; line-height: 1.02; }
+.setlist-sheet li .key { font-family: var(--mono); font-size: 0.75rem; margin-left: 0.4rem; vertical-align: middle; color: var(--ink-soft); }
+.setlist-sheet li .segue { margin-left: 0.25rem; }
+.verdict { margin-top: 1rem; padding-top: 0.7rem; font-size: 0.85rem; background: var(--squiggle) top / 100% 6px no-repeat; }
+.verdict .pass, .verdict .fail { font-family: var(--hand); font-size: 1.5rem; }
+.verdict ul { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+.verdict details { margin-top: 0.4rem; }
+.verdict summary { cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+.action-card { margin-top: 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; max-width: 34rem; }
+.action-card p { margin: 0; flex: 1 1 14rem; }
+.action-card .ask { font-family: var(--hand); font-size: 1.6rem; display: block; }
+.action-card.done p { font-family: var(--hand); font-size: 1.7rem; }
+
+.card { margin-top: 0.8rem; }
+.tab-card { max-width: 34rem; }
+
+/* ---------- drum machine ---------- */
+.drum { margin-top: 1rem; max-width: 46rem; }
+.drum-top { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.9rem; }
+.drum-top strong { background: none; font-family: var(--slab); letter-spacing: 0.06em; font-weight: 400; }
+.drum-top span { font-family: var(--hand); font-size: 1.4rem; }
+.drum .drum-top button { min-width: 5.5rem; }
+.drum-grid { display: grid; gap: 0.35rem; }
+.drum-row { display: grid; grid-template-columns: 4.8rem 1fr; white-space: nowrap; align-items: center; gap: 0.5rem; font-family: var(--hand); font-size: 1.45rem; }
+.drum-steps { display: grid; gap: 4px; }
+.step {
+  aspect-ratio: 1;
+  max-height: 1.6rem;
+  justify-self: center;
+  width: 100%;
+  max-width: 1.6rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--ink-faint);
+  background: none;
+  cursor: pointer;
+}
+.step:hover { border-color: var(--ink); }
+.step.beat { border-color: var(--ink-soft); }
+.step.ghost { border-color: var(--ink); background: radial-gradient(var(--ink) 0 22%, transparent 24%); }
+.step.on { border-color: var(--ink); background: repeating-linear-gradient(45deg, var(--ink) 0 2px, transparent 2px 4.5px); }
+.step.accent { border-color: var(--ink); background: var(--ink); }
+.step.now { box-shadow: 0 0 0 3px var(--card-light), 0 0 0 5px var(--ink); }
+.drum-top .tempo { font-family: var(--hand); font-size: 1.4rem; }
+.drum-top .fill-toggle { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--hand); font-size: 1.4rem; cursor: pointer; }
+.drum-top .fill-toggle input { accent-color: var(--ink); width: 1.05rem; height: 1.05rem; margin: 0; }
+.drum-top .fill-toggle span { font-size: inherit; }
+/* Fills switched off: the row stays editable but reads as parked. */
+.drum-row.off { opacity: 0.35; }
+.drum-top .tempo input { width: 4.2rem; font-family: var(--type); font-size: 1rem; background: transparent; border: 0; border-bottom: 2px solid var(--ink); padding: 0 0.2rem; }
+.drum-source { font-family: var(--mono); font-size: 0.8rem; margin: -0.3rem 0 0.8rem; color: var(--ink-soft); }
+.drum-save { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: baseline; margin-top: 1rem; }
+.drum-save .hint, .drum-save .saved { font-family: var(--hand); font-size: 1.35rem; }
+.drum-save input { flex: 1 1 12rem; background: transparent; border: 0; border-bottom: 2px solid var(--ink); font-family: var(--hand); font-size: 1.5rem; padding: 0 0.2rem; }
+
+/* ---------- the mix (hidden; M on the practice page) ---------- */
+.mixer { margin-top: 2.2rem; max-width: 34rem; padding: 1rem 1.3rem 1.1rem; }
+.mixer h3 { margin-top: 0; }
+.mix-row { display: grid; grid-template-columns: 8.5rem 1fr 3.4rem 2.6rem; gap: 0.8rem; align-items: center; padding: 0.35rem 0; }
+.mix-row.master { padding-bottom: 0.7rem; margin-bottom: 0.3rem; background: var(--squiggle) bottom / 100% 5px no-repeat; }
+.mix-row label { font-family: var(--slab); letter-spacing: 0.06em; font-size: 0.9rem; filter: url(#ink-rough); }
+.mix-row input[type=range] { width: 100%; accent-color: var(--ink); }
+.mix-row output { font-family: var(--type); font-size: 0.9rem; text-align: right; }
+.mixer-foot { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; margin-top: 0.9rem; }
+.mixer-foot .hint, .mixer-foot .saved { font-family: var(--hand); font-size: 1.35rem; }
+.mixer-foot .hint { margin-left: auto; }
+
+/* ---------- songbook ---------- */
+.library-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.table-wrap { overflow-x: auto; }
+table.songs { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 0.92rem; }
+table.songs th { text-align: left; font-family: var(--slab); font-weight: 400; letter-spacing: 0.08em; font-size: 0.8rem; padding: 0.4rem 0.5rem 0.6rem; background: var(--squiggle) bottom / 100% 6px no-repeat; }
+table.songs td { padding: 0.45rem 0.5rem; border-bottom: 1px dashed var(--ink-soft); vertical-align: top; }
+table.songs td strong { background: none; font-family: var(--type); font-size: 1rem; }
+table.songs small { color: var(--ink-soft); }
+table.songs tr[data-id] { cursor: pointer; }
+table.songs tr[data-id]:hover td, table.songs tr.selected td { background: repeating-linear-gradient(-45deg, var(--ink-faint) 0 1.5px, transparent 1.5px 6px); }
+.pill { font-family: var(--hand); font-size: 1.45rem; line-height: 1; }
+.pill.learning, .pill.shelved { text-decoration: underline wavy; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.song-detail { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; transform: rotate(0.6deg); }
+.song-detail h2 { font-size: 1.8rem; }
+.song-detail h3 { font-size: 0.95rem; margin: 1.1rem 0 0.2rem; }
+.song-detail pre { white-space: pre-wrap; font-family: var(--mono); font-size: 0.9rem; margin: 0; }
+.song-detail ul { margin: 0; padding-left: 1.2rem; font-family: var(--mono); font-size: 0.9rem; }
+.stars { font-family: var(--mono); letter-spacing: 0.05em; white-space: nowrap; font-size: 0.85rem; }
+.stars.big { font-size: 1.3rem; margin: 0 0 0.5rem; }
+.song-detail .edit-song { float: right; font-family: var(--hand); font-size: 1.5rem; }
+
+/* The add/edit form: fill-in-the-blank lines, like a typed index card. */
+.song-form label { display: block; font-family: var(--hand); font-size: 1.35rem; line-height: 1.1; margin-bottom: 0.55rem; }
+.song-form input:not([type="checkbox"]), .song-form select, .song-form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.1rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  font-family: var(--type);
+  font-size: 0.95rem;
+  padding: 0.15rem 0.1rem;
+}
+.song-form textarea { resize: vertical; border: 2px solid var(--ink-soft); padding: 0.35rem 0.45rem; font-family: var(--mono); font-size: 0.88rem; }
+.song-form .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
+.song-form .check { display: flex; gap: 0.5rem; align-items: center; }
+.song-form .check input { accent-color: var(--ink); width: 1.1rem; height: 1.1rem; }
+.song-form .lookup-row { margin: -0.1rem 0 0.8rem; }
+.song-form .lookup { font-family: var(--hand); font-size: 1.4rem; }
+.song-form .lookup-status { font-family: var(--hand); font-size: 1.3rem; }
+.song-form .rating { border: 0; padding: 0; margin: 0 0 0.7rem; }
+.song-form .rating legend { font-family: var(--hand); font-size: 1.35rem; padding: 0; }
+.song-form .rating button { font-size: 1.7rem; text-decoration: none; padding: 0 0.1rem; line-height: 1; }
+.song-form .form-actions { display: flex; gap: 1.2rem; align-items: center; margin-top: 1rem; }
+.song-form .form-result ul { font-size: 0.9rem; }
+
+.import textarea {
+  width: 100%;
+  background: transparent;
+  border: 2px solid var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  padding: 0.5rem 0.6rem;
+  margin-bottom: 0.7rem;
+  resize: vertical;
+}
+.import textarea::placeholder { color: var(--ink-soft); }
+.facts-card { max-width: 36rem; }
+.facts-card .note { font-family: var(--hand); font-size: 1.35rem; }
+.facts-card .sources::before { content: "sources: "; }
+
+.upload { margin-top: 2.5rem; max-width: 44rem; }
+.upload-row { display: flex; gap: 0.9rem; align-items: center; flex-wrap: wrap; }
+.upload-result { position: relative; margin-top: 1rem; padding: 0.9rem 1.1rem; }
+.upload-result ul { margin: 0.4rem 0 0; padding-left: 1.2rem; font-size: 0.9rem; }
+/* The verdict as a rubber stamp. */
+.rubber {
+  display: inline-block;
+  font-family: var(--slab);
+  letter-spacing: 0.14em;
+  font-size: 0.95rem;
+  padding: 0.15rem 0.6rem;
+  margin-right: 0.6rem;
+  box-shadow: inset 0 0 0 2.5px var(--ink);
+  transform: rotate(-4deg);
+  filter: url(#ink-rough);
+}
+
+/* ---------- shows ---------- */
+#pending-list .action-card { margin-bottom: 1rem; }
+
+/* ---------- practice ---------- */
+.practice-controls { display: flex; gap: 1.6rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; font-family: var(--hand); font-size: 1.6rem; }
+.practice-controls select, .practice-controls output { font-family: var(--type); font-size: 1rem; }
+
+/* ---------- under the hood ---------- */
+.traces-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 2rem; align-items: start; }
+.trace-list { list-style: none; padding: 0; margin: 0; }
+.trace-list li { background: var(--squiggle) bottom / 100% 5px no-repeat; }
+.trace-list button { width: 100%; text-align: left; text-decoration: none; display: grid; gap: 0.1rem; padding: 0.6rem 0.2rem; }
+.trace-list button { position: relative; }
+.trace-list button[aria-current="true"] { padding-left: 1.7rem; }
+.trace-list button[aria-current="true"]::before { content: "☞"; position: absolute; left: 0; top: 0.45rem; font-size: 1.25rem; }
+.trace-list small { font-family: var(--mono); font-size: 0.78rem; color: var(--ink-soft); }
+.totals { display: flex; gap: 1.6rem; flex-wrap: wrap; margin: 0.6rem 0 1.2rem; }
+.totals div { display: grid; }
+.totals strong { background: none; font-family: var(--slab); font-size: 1.5rem; font-weight: 400; filter: url(#ink-rough); }
+.totals span { font-family: var(--hand); font-size: 1.3rem; line-height: 1; }
+.spans { display: grid; gap: 6px; }
+.span-row { display: grid; grid-template-columns: minmax(9rem, 15rem) 1fr; gap: 0.6rem; align-items: center; font-family: var(--mono); font-size: 0.8rem; }
+.span-label { text-align: left; text-decoration: none; font-family: var(--mono); font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0; }
+.span-label:hover, .span-label[aria-expanded="true"] { text-decoration: underline wavy; }
+.span-bar-track { position: relative; height: 0.95rem; border-bottom: 1px dashed var(--ink-soft); }
+/* One ink, so each span type gets its own print texture instead of a color. */
+.span-bar { position: absolute; top: 0; bottom: 0; min-width: 3px; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.span-bar.llm { background: var(--ink); }
+.span-bar.tool { background: repeating-linear-gradient(45deg, var(--ink) 0 2px, transparent 2px 5px); }
+.span-bar.retrieval { background: radial-gradient(var(--ink) 30%, transparent 34%) 0 0 / 5px 5px; }
+.span-bar.planner { background: repeating-linear-gradient(45deg, var(--ink) 0 1.5px, transparent 1.5px 5px), repeating-linear-gradient(-45deg, var(--ink) 0 1.5px, transparent 1.5px 5px); }
+.span-bar.validator { background: repeating-linear-gradient(0deg, var(--ink) 0 1.5px, transparent 1.5px 4px); }
+.span-bar.guard { background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px); }
+.span-detail { grid-column: 1 / -1; white-space: pre-wrap; font-family: var(--mono); font-size: 0.76rem; max-height: 16rem; overflow: auto; padding: 0.5rem 0 0.5rem 1rem; border-left: 2px solid var(--ink); }
+.legend { display: flex; gap: 1.2rem; flex-wrap: wrap; font-family: var(--hand); font-size: 1.35rem; margin-bottom: 0.6rem; }
+.legend i { display: inline-block; position: relative; width: 1.6rem; height: 0.8rem; margin-right: 0.35rem; vertical-align: 0; }
+
+/* ---------- report card ---------- */
+.eval-run { padding: 1rem 0 1.4rem; max-width: 50rem; background: var(--squiggle) bottom / 100% 6px no-repeat; }
+.eval-run h3 { margin: 0 0 0.2rem; font-size: 1.15rem; }
+.eval-run small { font-family: var(--hand); font-size: 1.35rem; }
+.eval-run table { border-collapse: collapse; margin-top: 0.6rem; font-family: var(--mono); font-size: 0.88rem; }
+.eval-run th, .eval-run td { text-align: left; padding: 0.2rem 1.2rem 0.2rem 0; border-bottom: 1px dashed var(--ink-faint); font-weight: 400; }
+.eval-run td { font-family: var(--hand); font-size: 1.45rem; line-height: 1; }
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .masthead { grid-template-columns: 1fr auto; gap: 0.8rem; }
+  .logo { grid-row: 1; grid-column: 1; width: 120px; }
+  .margin-note { grid-row: 1; grid-column: 2; justify-self: end; }
+  .title-block { grid-row: 2; grid-column: 1 / -1; }
+  .margin-note { font-size: 1.4rem; }
+  .margin-note .caps { font-size: 1rem; }
+  .contents { gap: 0.2rem 0.8rem; }
+  .library-grid, .traces-grid { grid-template-columns: 1fr; }
+  .song-detail { position: static; max-height: none; }
+  .msg.user { margin-left: 5%; }
+  .mix-row { grid-template-columns: 6.5rem 1fr 3rem 2.4rem; gap: 0.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* ---------- under the hood: sub-tabs, handwritten under the typed nav ---------- */
+.hood-tabs { display: flex; flex-wrap: wrap; gap: 0.2rem 1.4rem; margin: -1.3rem 0 1.6rem; font-family: var(--hand); font-size: 1.6rem; line-height: 1.2; }
+.hood-tabs[hidden] { display: none; }
+.hood-tabs a { color: var(--ink); text-decoration: none; padding: 0.1rem 0.7rem; }
+.hood-tabs a:hover { text-decoration: underline wavy; }
+.hood-tabs a[aria-current="page"] { background: var(--circle) center / 100% 100% no-repeat; }
+
+/* ---------- this site ---------- */
+#view-site { max-width: 960px; }
+.site-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.4rem; align-items: start; }
+.site-h { font-family: var(--hand); font-weight: 400; font-size: 1.7rem; margin: 0 0 0.6rem; }
+.site-h code { font-family: var(--mono); font-size: 0.9rem; }
+.site-list { list-style: none; margin: 0 0 2.2rem; padding: 0; }
+.site-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 1rem; padding: 0.75rem 0; background: var(--squiggle) bottom / 100% 6px no-repeat; }
+.site-list li > div { flex: 1 1 12rem; }
+.site-list small { flex-basis: 100%; order: 3; font-family: var(--mono); font-size: 0.82rem; }
+.site-list li.open strong { background: var(--circle) center / 112% 130% no-repeat; padding: 0.1rem 0.5rem; margin-left: -0.5rem; }
+.site-here { font-family: var(--hand); font-size: 1.35rem; }
+.site-profile .hint { display: block; font-family: var(--type); font-size: 0.78rem; color: var(--ink-soft); margin-top: 0.1rem; }
+.site-start { border: 0; padding: 0; margin: 0.3rem 0 0.4rem; }
+.site-start legend { font-family: var(--hand); font-size: 1.35rem; padding: 0; }
+.site-start .check { display: flex; gap: 0.5rem; align-items: center; font-family: var(--type); font-size: 0.95rem; margin: 0.25rem 0; }
+.site-start input { accent-color: var(--ink); width: 1.05rem; height: 1.05rem; margin: 0; }
+@media (max-width: 760px) {
+  .site-grid { grid-template-columns: 1fr; }
+  .hood-tabs { margin-top: -1rem; font-size: 1.45rem; gap: 0.1rem 0.6rem; }
+}
+
+#view-how { max-width: 900px; }
+.how-toc { display: flex; flex-wrap: wrap; gap: 0.2rem 1.3rem; margin: 0 0 1rem; font-family: var(--hand); font-size: 1.45rem; line-height: 1.2; }
+.how-toc a { color: var(--ink); text-decoration: none; }
+.how-toc a:hover { text-decoration: underline wavy; }
+.how-sec { margin-top: 2.6rem; padding-top: 1.4rem; background: var(--squiggle) top / 100% 7px no-repeat; scroll-margin-top: 1rem; }
+.how-sec h3 { font-size: clamp(1.6rem, 3.4vw, 2.1rem); margin-top: 0; }
+.how-sec h4 { font-family: var(--display); font-weight: 400; font-size: 1.35rem; margin: 2rem 0 0.6rem; filter: url(#ink-rough); }
+.how-sec p, .how-sec li, .how-sec dd { max-width: 68ch; }
+.how-lede { font-size: 1.15rem; line-height: 1.5; }
+.how-note { font-size: 0.92rem; color: var(--ink-soft); }
+/* The line to say out loud: a pencil note in the margin. */
+.say { font-family: var(--hand); font-size: 1.65rem; line-height: 1.1; margin: 1.2rem 0 0; padding-left: 1.6rem; position: relative; transform: rotate(-0.6deg); }
+.say::before { content: "☞"; position: absolute; left: 0; top: 0; }
+
+.flow { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; margin-top: 1.2rem; position: relative; }
+.flow-start { font-size: 1.7rem; text-align: center; margin: 0.2rem 0; }
+.flow-arrow { font-family: var(--hand); font-size: 2.1rem; line-height: 1; display: flex; flex-direction: column; align-items: center; }
+.flow-arrow small { font-size: 1.25rem; margin-top: 0.1rem; }
+.flow-node { width: min(100%, 34rem); display: flex; flex-direction: column; gap: 0.35rem; text-align: center; align-items: center; }
+.flow-node strong, .flow-tool strong { background: none; font-family: var(--display); font-weight: 400; font-size: 1.3rem; letter-spacing: 0.02em; }
+.flow-node span, .flow-tool span { font-size: 0.92rem; line-height: 1.45; }
+.flow-agent { width: min(100%, 38rem); }
+.flow-tools { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.9rem; margin: 0.3rem 0; }
+.flow-tool { flex: 1 1 13.5rem; max-width: 18rem; display: flex; flex-direction: column; gap: 0.4rem; align-items: flex-start; }
+.flow-tool code { font-family: var(--mono); font-size: 0.78rem; line-height: 1.35; }
+.flow-rail { font-family: var(--hand); font-size: 1.4rem; align-self: flex-end; margin: 0.6rem 0 0; transform: rotate(-1.5deg); }
+
+/* A model name, inked like a little stamp. */
+.chip { display: inline-block; background: var(--ink); color: var(--card); font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.03em; padding: 0.12rem 0.6rem 0.1rem; border-radius: 52% 48% 55% 45% / 60% 50% 50% 40%; white-space: nowrap; }
+
+.walk { padding-left: 1.6rem; }
+.walk li { margin: 0 0 0.7rem; padding-left: 0.3rem; line-height: 1.5; }
+.walk li::marker { font-family: var(--hand); font-size: 1.5rem; }
+
+.how-table { border-collapse: collapse; width: 100%; font-size: 0.88rem; margin: 0.6rem 0 0.8rem; }
+.how-table th { text-align: left; font-family: var(--slab); font-weight: 400; letter-spacing: 0.06em; font-size: 0.74rem; padding: 0.4rem 0.6rem 0.55rem 0; background: var(--squiggle) bottom / 100% 6px no-repeat; white-space: nowrap; }
+.how-table td { vertical-align: top; padding: 0.55rem 0.8rem 0.55rem 0; border-bottom: 1px dashed var(--ink-faint); line-height: 1.4; }
+.how-table code { font-family: var(--mono); font-size: 0.82rem; white-space: nowrap; }
+.how-table .role { font-family: var(--hand); font-size: 1.25rem; line-height: 1; color: var(--ink-soft); }
+.how-table .kind { font-family: var(--hand); font-size: 1.3rem; line-height: 1; white-space: nowrap; }
+.kind-proposes-a-write { text-decoration: underline wavy; text-underline-offset: 0.2em; }
+
+.how-dl { display: grid; grid-template-columns: 10.5rem 1fr; gap: 0.6rem 1.2rem; margin: 0.8rem 0; }
+.how-dl dt { font-family: var(--display); font-size: 1.1rem; line-height: 1.3; }
+.how-dl dd { margin: 0; line-height: 1.5; }
+.how-dl code, .how-sec p code, .walk code { font-family: var(--mono); font-size: 0.86em; }
+.how-qa dt { font-family: var(--display); font-size: 1.15rem; margin-top: 1.1rem; }
+.how-qa dd { margin: 0.3rem 0 0; line-height: 1.5; }
+.how-cmd { font-family: var(--mono); font-size: 0.85rem; line-height: 1.6; padding: 0.7rem 1rem; background: var(--card-deep); border-left: 3px solid var(--ink); overflow-x: auto; white-space: pre; }
+
+@media (max-width: 760px) {
+  .how-dl { grid-template-columns: 1fr; gap: 0.15rem; }
+  .how-dl dd { margin-bottom: 0.7rem; }
+  .flow-rail { align-self: center; }
+}
+
+/* ---------- gigs: coming up (saved setlists) and played (show history) ---------- */
+.gig-list { display: grid; gap: 1.2rem; max-width: 46rem; margin-bottom: 2rem; }
+.gig h4 { font-family: var(--display); font-weight: 400; font-size: 1.45rem; line-height: 1.1; margin: 0 0 0.5rem; }
+.gig-when { font-family: var(--hand); font-size: 1.55rem; line-height: 1; margin: 0 0 0.35rem; }
+.gig.upcoming:nth-child(2n) { transform: rotate(0.4deg); }
+.gig.upcoming:nth-child(2n + 1) { transform: rotate(-0.3deg); }
+.gig-set { margin: 0.3rem 0 0; line-height: 1.5; }
+.gig-set .set-label { font-family: var(--slab); font-size: 0.72rem; letter-spacing: 0.08em; margin-right: 0.6rem; filter: url(#ink-rough); }
+.gig-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.1rem; margin-top: 0.9rem; }
+.gig.played { padding: 0.4rem 0 1rem; background: var(--squiggle) bottom / 100% 6px no-repeat; }
+.gig.played h4 { font-family: var(--hand); font-size: 1.85rem; margin-bottom: 0.2rem; }
+.gig-from { font-family: var(--hand); font-size: 1.3rem; margin: 0; color: var(--ink-soft); }
+.gig .note { font-family: var(--hand); font-size: 1.5rem; line-height: 1.1; margin: 0.2rem 0 0.4rem; white-space: pre-wrap; }
+.notes-btn { margin-top: 0.5rem; font-family: var(--hand); font-size: 1.35rem; }
+
+.gig-form, .setlist-save { margin-top: 1rem; max-width: 30rem; }
+.setlist-save { padding-top: 0.9rem; background: var(--squiggle) top / 100% 6px no-repeat; }
+.gig-form .form-title { font-family: var(--hand); font-size: 1.6rem; margin: 0 0 0.4rem; }
+.gig-form label, .setlist-save label { display: block; font-family: var(--hand); font-size: 1.3rem; line-height: 1.1; margin-bottom: 0.55rem; }
+.gig-form input, .gig-form textarea, .setlist-save input {
+  display: block;
+  width: 100%;
+  margin-top: 0.1rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--ink);
+  font-family: var(--type);
+  font-size: 0.95rem;
+  padding: 0.15rem 0.1rem;
+}
+.gig-form textarea { border: 2px solid var(--ink-soft); padding: 0.35rem 0.45rem; resize: vertical; }
+.gig-form .form-grid, .setlist-save .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
+.gig-form .form-actions, .setlist-save .form-actions { display: flex; flex-wrap: wrap; gap: 0.6rem 1.1rem; align-items: center; margin: 0.6rem 0 0; }
+.form-error, .setlist-save .saved { font-family: var(--hand); font-size: 1.35rem; }
+
+@media (max-width: 760px) {
+  .gig-form .form-grid, .setlist-save .form-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- jam mode (#jam-<id>) ----------
+   The setlist is the one taped to the stage floor: marker on scrap paper,
+   gaffer tape at the corners. The song that's up is circled in pen; songs
+   already played get blacked out with a marker swipe. */
+.jam-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.4rem 1.6rem; margin-bottom: 0.4rem; }
+.jam-back { font-family: var(--hand); font-size: 1.45rem; flex-basis: 100%; }
+.jam-heading { flex: 1 1 18rem; }
+.jam-heading h2 { margin: 0 0 0.2rem; }
+.jam-heading .gig-when { margin: 0; }
+.jam-progress { font-family: var(--hand); font-size: 1.6rem; line-height: 1; margin: 0; display: flex; gap: 1rem; align-items: baseline; }
+.jam-progress button { font-size: 0.85rem; }
+.jam-hint { font-family: var(--hand); font-size: 1.3rem; color: var(--ink-soft); margin: 0 0 1.4rem; }
+
+.jam-grid { display: grid; grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr); gap: 2.2rem; align-items: start; }
+
+.jam-list {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  background: var(--card-light);
+  padding: 1.4rem 1.1rem 1.2rem;
+  transform: rotate(-1deg);
+  box-shadow: 2px 3px 0 var(--ink-faint);
+}
+/* Two strips of gaffer tape. */
+.jam-list::before, .jam-list::after {
+  content: "";
+  position: absolute;
+  width: 4.6rem;
+  height: 1.3rem;
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+  top: -0.45rem;
+}
+.jam-list::before { left: -0.9rem; transform: rotate(-24deg); }
+.jam-list::after { right: -0.9rem; transform: rotate(18deg); }
+.jam-set { font-family: var(--display); font-size: 1.15rem; margin: 0.4rem 0 0.2rem; letter-spacing: 0.08em; }
+.jam-set:not(:first-child) { margin-top: 1.1rem; }
+.jam-songs { list-style: none; margin: 0; padding: 0; counter-reset: none; }
+.jam-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.6rem;
+  width: 100%;
+  text-align: left;
+  text-decoration: none;
+  padding: 0.25rem 0.55rem 0.2rem;
+  margin: 0.08rem 0;
+  font-family: var(--hand);
+  font-size: 1.75rem;
+  line-height: 1.05;
+  border-radius: 46% 54% 40% 60% / 60% 42% 58% 40%;
+}
+.jam-row:hover { text-decoration: none; background: var(--ink-faint); }
+.jam-name { min-width: 0; overflow-wrap: anywhere; }
+.jam-name .segue { font-family: var(--slab); font-size: 1rem; vertical-align: 0.2em; }
+.jam-meta { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-soft); align-self: center; white-space: nowrap; }
+.jam-time { grid-column: 1 / -1; font-family: var(--mono); font-size: 0.72rem; line-height: 1.2; }
+.jam-time:empty { display: none; }
+/* The song that's up: a pen loop around it whose ends cross at the top right, clear of the words. */
+.jam-row.current { position: relative; padding: 0.45rem 0.9rem 0.4rem 1.15rem; margin: 0.15rem 0; }
+.jam-row.current::after {
+  content: "";
+  position: absolute;
+  inset: -0.15rem -0.25rem;
+  background: var(--ink);
+  pointer-events: none;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M150 5C184 7 198 20 196 33C194 50 160 57 100 57C40 57 4 50 4 31C4 12 50 4 104 4C140 4 172 8 192 20' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.jam-row.played.current::after { display: none; }
+.jam-row.played { background: var(--ink); color: var(--card); transform: rotate(0.6deg); }
+.jam-row.played .jam-meta { color: color-mix(in srgb, var(--card) 70%, transparent); }
+.jam-row.played.current { box-shadow: 0 0 0 2.5px var(--card-light), 0 0 0 4.5px var(--ink); }
+.jam-songs li:nth-child(2n) .jam-row.played { transform: rotate(-0.8deg); border-radius: 58% 42% 55% 45% / 40% 60% 42% 58%; }
+
+.jam-song { padding: 1.4rem 1.6rem 1.5rem; min-width: 0; }
+.jam-song.played::after { content: ""; position: absolute; inset: 0; background: var(--ink-faint); pointer-events: none; }
+.jam-now { font-family: var(--hand); font-size: 1.6rem; line-height: 1; margin: 0 0 0.3rem; display: flex; gap: 0.8rem; align-items: baseline; }
+.jam-clock { font-family: var(--mono); font-size: 1rem; }
+.jam-title { font-size: clamp(2.2rem, 5vw, 3.4rem); margin: 0 0 0.35rem; }
+.jam-facts { margin: 0 0 1rem; }
+.jam-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1.3rem; margin-bottom: 0.6rem; }
+.jam-drums:not(:empty) { margin: 0.8rem 0 1rem; }
+.jam-drums .hint { font-family: var(--hand); font-size: 1.3rem; margin: 0 0 0.4rem; }
+.jam-sheet-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.4rem 2rem; margin-top: 1rem; }
+.jam-sheet-body h4 { font-family: var(--slab); font-weight: 400; font-size: 0.8rem; letter-spacing: 0.1em; margin: 0.9rem 0 0.35rem; filter: url(#ink-rough); }
+.jam-chords { grid-column: 1 / -1; }
+.jam-chords pre { font-family: var(--mono); font-size: clamp(1.1rem, 2.2vw, 1.4rem); line-height: 1.6; white-space: pre-wrap; margin: 0; }
+.jam-lyrics p { line-height: 1.7; }
+.jam-lyrics .rights { font-family: var(--hand); font-size: 1.2rem; letter-spacing: 0; margin-left: 0.4rem; }
+.jam-segue { font-family: var(--hand); font-size: 1.6rem; margin: 1.2rem 0 0; }
+.jam-step { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.4rem; margin-top: 1.6rem; padding-top: 1rem; background: var(--squiggle) top / 100% 6px no-repeat; }
+.jam-step .stamp { margin-left: auto; }
+
+@media (max-width: 760px) {
+  .jam-grid { grid-template-columns: 1fr; gap: 1.6rem; }
+  .jam-list { position: relative; top: 0; max-height: none; transform: none; }
+  .jam-song { padding: 1.1rem 1rem 1.2rem; }
+  .jam-step .stamp { margin-left: 0; }
+}
+
+/* ---------- demo password page (live site only) ---------- */
+.gate { min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 0.6rem; padding: 2rem 1rem; text-align: center; }
+.gate .logo { width: clamp(110px, 26vw, 170px); }
+.gate-title { font-family: var(--display); font-weight: 400; font-size: clamp(3rem, 14vw, 5.5rem); line-height: 1; margin: 0; letter-spacing: 0.04em; text-transform: uppercase; }
+.gate-form { display: grid; justify-items: center; gap: 0.6rem; margin-top: 0.6rem; }
+.gate-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem 1.6rem; }
+.gate-row input { font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 2px solid var(--ink); padding: 0.3rem 0.2rem; width: min(16rem, 70vw); }
+.gate-row input:focus { outline: none; border-bottom-style: dashed; }
+.gate-status { min-height: 1.6rem; margin: 0; }
+
+/* ---------- song shortcuts + song panel ---------- */
+/* One line per song: the top-level facts, then lyrics / chords / drums. */
+.song-lines { display: grid; gap: 0.5rem; margin: 0.6rem 0 0.2rem; }
+.song-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1.2rem; }
+.song-line-head { margin: 0; flex: 1 1 14rem; min-width: 0; }
+.song-line-head strong { font-family: var(--slab); font-weight: 400; letter-spacing: 0.04em; }
+.song-line-head span { font-family: var(--hand); font-size: 1.3rem; margin-left: 0.3rem; }
+.song-go { display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem; padding: 0.3rem 0.4rem; }
+.stamp.mini { font-size: 0.72rem; padding: 0.35rem 0.85rem 0.28rem; }
+.stamp.mini::before { inset: -0.2rem -0.3rem; }
+.song-detail-go { margin: 0.2rem 0 0.8rem; }
+.song-added { font-family: var(--hand); font-size: 1.3rem; }
+.song-added:empty { display: none; }
+.song-added button, .sp-facts .add-song { font: inherit; text-decoration: underline wavy; text-underline-offset: 0.2em; }
+.sp-facts .add-song { margin-left: 0.6rem; }
+
+.song-panel { border: 0; padding: 0; background: none; color: var(--ink); width: min(46rem, calc(100vw - 2rem)); max-height: calc(100vh - 3rem); overflow: visible; }
+.song-panel::backdrop { background: color-mix(in srgb, var(--ink) 45%, transparent); }
+.song-panel-card { background: var(--card); max-height: calc(100vh - 3rem); overflow-y: auto; padding: 1.4rem 1.6rem 1.6rem; transform: rotate(-0.4deg); }
+.sp-close { position: absolute; top: 0.8rem; right: 1rem; margin: 0; }
+.sp-close button { font-family: var(--hand); font-size: 1.4rem; }
+#sp-title { font-family: var(--display); font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0 3rem 0.2rem 0; line-height: 1.05; }
+.sp-facts { margin: 0 0 0.8rem; font-family: var(--hand); font-size: 1.4rem; }
+.sp-tabs { display: flex; gap: 0.4rem 1.2rem; flex-wrap: wrap; padding-bottom: 0.5rem; margin-bottom: 1rem; background: var(--squiggle) bottom / 100% 7px no-repeat; }
+.sp-tabs button { font-family: var(--hand); font-size: 1.6rem; padding: 0.1rem 0.8rem; text-decoration: none; }
+.sp-tabs button:hover { text-decoration: underline wavy; }
+.sp-tabs button[aria-selected="true"] { background: var(--circle) center / 100% 100% no-repeat; }
+.sp-body h4 { font-family: var(--slab); font-weight: 400; letter-spacing: 0.08em; margin: 1.2rem 0 0.3rem; }
+.sp-body .drum { margin-top: 0.6rem; }
+.sp-chords { font-family: var(--mono); font-size: clamp(1rem, 2.2vw, 1.25rem); line-height: 1.6; white-space: pre-wrap; margin: 0 0 0.6rem; }
+.sp-lyrics { line-height: 1.75; }
+.sp-note { font-family: var(--hand); font-size: 1.35rem; margin: 0 0 0.5rem; }
