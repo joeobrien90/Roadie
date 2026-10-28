@@ -5,6 +5,8 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const api = async (path, opts = {}) => {
   const res = await fetch(path, { headers: { "content-type": "application/json" }, ...opts });
+  // On the live demo, an expired sign-in sends you back to the Google button.
+  if (res.status === 401 && path !== "/api/login") location.assign("/login");
   return res.json();
 };
 // Minimal, safe Markdown: escape everything first, then allow bold and bullet lists.

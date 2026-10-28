@@ -7,6 +7,8 @@ ENV NODE_ENV=production
 # Chat and web lookups pause for the rest of the UTC day past this much model spend.
 # Override with a DAILY_BUDGET_USD variable on the Cloud Run service.
 ENV DAILY_BUDGET_USD=2
+# The OAuth client for "Sign in with Google" (not a secret). Empty means every request is refused.
+ENV GOOGLE_CLIENT_ID=
 WORKDIR /app
 RUN chown node:node /app
 USER node

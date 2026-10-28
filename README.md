@@ -36,34 +36,22 @@ The first eval command is free; the second runs every suite and needs a key. Add
 
 ## Put it online for demos
 
-It runs on Google Cloud Run from the [Dockerfile](Dockerfile). Two settings matter whichever way you deploy:
+It runs on Google Cloud Run from the [Dockerfile](Dockerfile), open to the public, with Roadie's own "Sign in with Google" in front: any Google account gets in, nobody else does ([src/access.ts](src/access.ts)). Settings that matter:
 
 - **Max instances: 1.** Chat sessions and the SQLite database live inside the running copy, so a second copy would split them.
-- **Google sign-in in front (Identity-Aware Proxy).** The app has no login of its own. IAP lets in the Google accounts you add, or anyone with a Google account if you add `allAuthenticatedUsers`.
+- **`GOOGLE_CLIENT_ID`** (the Dockerfile sets it). In production the app refuses every request without one rather than run open.
+- **A spend cap.** Use a key from an Anthropic workspace with a spend limit; that limit is the real ceiling. The container also sets `DAILY_BUDGET_USD=2` ([src/budget.ts](src/budget.ts)): once a day's model spend reaches it, chat and web lookups pause until midnight UTC, so one visitor can't use up the month in an afternoon. The count lives in memory, so it starts over if the service restarts.
 
-Use a key from an Anthropic workspace with a spend limit; that limit is the real cap on cost. The container also sets `DAILY_BUDGET_USD=2` ([src/budget.ts](src/budget.ts)): once a day's model spend reaches it, chat and web lookups pause until midnight UTC, so one visitor can't use up the month in an afternoon. The count lives in memory, so it starts over if the service restarts.
+Sign-ins are logged ("Signed in: someone@gmail.com") in Cloud Logging, so you can see who's tried it.
 
-**From the console (deploys on every push to main):**
+**Setting it up in the console (deploys on every push to main):**
 
-1. Cloud Run > Deploy container > "Continuously deploy from a repository". Set up with Cloud Build, connect GitHub, pick this repo, branch `^main$`, build type Dockerfile.
-2. Authentication: require authentication, and tick Identity-Aware Proxy (IAP).
-3. Container > Variables & secrets: under "Secrets exposed as environment variables", name `ANTHROPIC_API_KEY`, then in the Secret list choose "Create new secret" and paste the key as its value. Version: latest.
-4. Revision scaling: min 0, max 1. Memory 512 MiB is plenty.
-5. After it deploys: the service's Security tab > IAP > add each Google account (or a Google Group) that may use the demo, with the role "IAP-secured Web App User".
-
-**Or from a terminal with gcloud** (Cloud Shell has it), in a checkout of this repo:
-
-```bash
-gcloud secrets create roadie-anthropic-key --data-file=-
-```
-
-Paste the key, then Ctrl+D. If the deploy says it can't read the secret, give Cloud Run's service account (`PROJECT_NUMBER-compute@developer.gserviceaccount.com`) the Secret Manager Secret Accessor role on it.
-
-```bash
-gcloud run deploy roadie --source . --region us-central1 --no-allow-unauthenticated --max-instances 1 --memory 512Mi --set-secrets ANTHROPIC_API_KEY=roadie-anthropic-key:latest
-```
-
-Then turn on IAP and add who may use it, as in step 5 above.
+1. Google Auth Platform: branding (app name, support email), audience External, and publish it. Only the basic profile and email scopes are used, so no review is needed.
+2. Google Auth Platform > Clients > Create client > Web application. Authorized JavaScript origins: the service's URLs (and `http://localhost:3000` to try it locally). Put its Client ID in the Dockerfile's `GOOGLE_CLIENT_ID`. The client secret isn't used.
+3. Cloud Run > Deploy container > "Continuously deploy from a repository". Set up with Cloud Build, connect GitHub, pick this repo, branch `^main$`, build type Dockerfile.
+4. Security: allow public access.
+5. Container > Variables & secrets: under "Secrets exposed as environment variables", name `ANTHROPIC_API_KEY`, then in the Secret list choose "Create new secret" and paste the key as its value. Version: latest. Give Cloud Run's service account (`PROJECT_NUMBER-compute@developer.gserviceaccount.com`) the Secret Manager Secret Accessor role on that secret.
+6. Revision scaling: min 0, max 1. Memory 512 MiB is plenty.
 
 Cloud Run stops the app when nobody's using it and starts it again on the next visit, which takes a few seconds. Its disk only lasts as long as the running copy, so every start (and every deploy) brings back the seeded demo band; anything saved during a demo is gone after that. Spotify links only work locally (Spotify allows loopback redirects only for this kind of app).
 

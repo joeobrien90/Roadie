@@ -25,6 +25,7 @@ import { deleteSetlist, insertSetlist, listGigs, markSetlistPlayed, updateSetlis
 import { jamSheet, songSheet } from "./jam.ts";
 import * as spotify from "./spotify.ts";
 import { overBudget } from "./budget.ts";
+import { requireGoogleSignIn } from "./access.ts";
 
 const sessions = new Map<string, Session>();
 
@@ -61,6 +62,7 @@ function switchSite(path: string, start?: { seed: boolean; profile?: SiteProfile
 }
 const llm = hasCredentials() ? new AnthropicLLM() : null;
 const app = new Hono();
+requireGoogleSignIn(app, { clientId: config.googleClientId, production: process.env.NODE_ENV === "production", appName: () => readProfile(db).app_name });
 
 app.get("/api/status", (c) =>
   c.json({ llm_configured: Boolean(llm), models: config.models, retriever: config.retriever, prompt_version: PROMPT_VERSION }),

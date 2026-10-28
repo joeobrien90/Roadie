@@ -7,6 +7,8 @@ export const config = {
   dataDir: process.env.ROADIE_DATA_DIR ?? "data",
   seedDir: process.env.ROADIE_SEED_DIR ?? "data/seed",
   port: Number(process.env.PORT ?? 3000),
+  /** Live demo: Sign in with Google (src/access.ts). Unset locally means no sign-in. */
+  googleClientId: process.env.GOOGLE_CLIENT_ID || null,
   /** Live demo: chat and web lookups pause for the day once model spend reaches this (src/budget.ts). Unset means no cap. */
   dailyBudgetUsd: Number(process.env.DAILY_BUDGET_USD) || null,
   models: {
