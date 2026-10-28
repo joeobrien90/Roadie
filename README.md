@@ -38,17 +38,18 @@ The first eval command is free; the second runs every suite and needs a key. Add
 
 It runs on Google Cloud Run from the [Dockerfile](Dockerfile). Two settings matter whichever way you deploy:
 
-- **Max instances: 1.** Chat sessions, the login lockout and the SQLite database live inside the running copy, so a second copy would split them.
-- **Allow unauthenticated access** in Cloud Run. The app's own password page is the lock (below).
+- **Max instances: 1.** Chat sessions and the SQLite database live inside the running copy, so a second copy would split them.
+- **Google sign-in in front (Identity-Aware Proxy).** The app has no login of its own; IAP lets in only the Google accounts you add.
 
 Use a key from an Anthropic workspace with a spend limit; that limit is the real cap on cost.
 
 **From the console (deploys on every push to main):**
 
 1. Cloud Run > Deploy container > "Continuously deploy from a repository". Set up with Cloud Build, connect GitHub, pick this repo, branch `^main$`, build type Dockerfile.
-2. Authentication: allow unauthenticated invocations.
-3. Container > Variables & secrets: `DEMO_PASSWORD` as a variable, and `ANTHROPIC_API_KEY` as a secret (create it in Secret Manager from that screen).
+2. Authentication: require authentication, and tick Identity-Aware Proxy (IAP).
+3. Container > Variables & secrets: under "Secrets exposed as environment variables", name `ANTHROPIC_API_KEY`, then in the Secret list choose "Create new secret" and paste the key as its value. Version: latest.
 4. Revision scaling: min 0, max 1. Memory 512 MiB is plenty.
+5. After it deploys: the service's Security tab > IAP > add each Google account (or a Google Group) that may use the demo, with the role "IAP-secured Web App User".
 
 **Or from a terminal with gcloud** (Cloud Shell has it), in a checkout of this repo:
 
@@ -59,10 +60,10 @@ gcloud secrets create roadie-anthropic-key --data-file=-
 Paste the key, then Ctrl+D. If the deploy says it can't read the secret, give Cloud Run's service account (`PROJECT_NUMBER-compute@developer.gserviceaccount.com`) the Secret Manager Secret Accessor role on it.
 
 ```bash
-gcloud run deploy roadie --source . --region us-central1 --allow-unauthenticated --max-instances 1 --memory 512Mi --set-env-vars DEMO_PASSWORD=your-password --set-secrets ANTHROPIC_API_KEY=roadie-anthropic-key:latest
+gcloud run deploy roadie --source . --region us-central1 --no-allow-unauthenticated --max-instances 1 --memory 512Mi --set-secrets ANTHROPIC_API_KEY=roadie-anthropic-key:latest
 ```
 
-With `DEMO_PASSWORD` set, every page asks for it once, then a signed cookie remembers the browser for 30 days ([src/access.ts](src/access.ts)). Ten wrong guesses from one address mean a 15-minute wait. Locally, leave it unset and nothing changes.
+Then turn on IAP and add who may use it, as in step 5 above.
 
 Cloud Run stops the app when nobody's using it and starts it again on the next visit, which takes a few seconds. Its disk only lasts as long as the running copy, so every start (and every deploy) brings back the seeded demo band; anything saved during a demo is gone after that. Spotify links only work locally (Spotify allows loopback redirects only for this kind of app).
 

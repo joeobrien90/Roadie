@@ -7,8 +7,6 @@ export const config = {
   dataDir: process.env.ROADIE_DATA_DIR ?? "data",
   seedDir: process.env.ROADIE_SEED_DIR ?? "data/seed",
   port: Number(process.env.PORT ?? 3000),
-  /** Set on the live demo: everything sits behind this password (src/access.ts). */
-  demoPassword: process.env.DEMO_PASSWORD || null,
   models: {
     // Each role runs on the cheapest model that passed its evals (docs/ENGAGEMENT.md,
     // "Cost"). The agent moved to Haiku 5.5 after matching Opus 5.5 on Q&A and

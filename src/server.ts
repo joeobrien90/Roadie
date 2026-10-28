@@ -24,7 +24,6 @@ import { lookupSongFacts, LOOKUP_DOMAINS } from "./lookup.ts";
 import { deleteSetlist, insertSetlist, listGigs, markSetlistPlayed, updateSetlistDetails, updateShowNotes } from "./gigs.ts";
 import { jamSheet, songSheet } from "./jam.ts";
 import * as spotify from "./spotify.ts";
-import { requirePassword } from "./access.ts";
 
 const sessions = new Map<string, Session>();
 
@@ -61,7 +60,6 @@ function switchSite(path: string, start?: { seed: boolean; profile?: SiteProfile
 }
 const llm = hasCredentials() ? new AnthropicLLM() : null;
 const app = new Hono();
-if (config.demoPassword) requirePassword(app, config.demoPassword, { appName: () => readProfile(db).app_name });
 
 app.get("/api/status", (c) =>
   c.json({ llm_configured: Boolean(llm), models: config.models, retriever: config.retriever, prompt_version: PROMPT_VERSION }),
