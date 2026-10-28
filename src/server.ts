@@ -24,6 +24,7 @@ import { lookupSongFacts, LOOKUP_DOMAINS } from "./lookup.ts";
 import { deleteSetlist, insertSetlist, listGigs, markSetlistPlayed, updateSetlistDetails, updateShowNotes } from "./gigs.ts";
 import { jamSheet, songSheet } from "./jam.ts";
 import * as spotify from "./spotify.ts";
+import { overBudget } from "./budget.ts";
 
 const sessions = new Map<string, Session>();
 
@@ -103,6 +104,8 @@ app.post("/api/chat", async (c) => {
   if (!llm) {
     return c.json({ reply: "No API key configured. Add ANTHROPIC_API_KEY to the .env file and restart the server. Everything else (songbook, gigs, drummer, evals) works without it.", cards: [] });
   }
+  const over = overBudget(config.dailyBudgetUsd);
+  if (over) return c.json({ session_id: body.session_id, reply: over, cards: [] });
   const sessionId = body.session_id || crypto.randomUUID();
   const session = sessions.get(sessionId) ?? newSession(sessionId);
   sessions.set(sessionId, session);
@@ -160,6 +163,8 @@ app.put("/api/songs/:id", async (c) => {
 // Web lookup for the song form's "fill from the web" button. Traced like chat requests.
 app.post("/api/lookup", async (c) => {
   if (!llm) return c.json({ error: "Web lookup needs ANTHROPIC_API_KEY in .env." }, 400);
+  const over = overBudget(config.dailyBudgetUsd);
+  if (over) return c.json({ error: over }, 429);
   const body = await c.req.json<{ title?: string; artist?: string }>();
   if (!body.title?.trim()) return c.json({ error: "title is required" }, 400);
   const trace = new Trace(null, `lookup: ${body.title}`);

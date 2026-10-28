@@ -4,6 +4,9 @@
 # the running copy, so every new start is the demo band fresh.
 FROM node:24-slim
 ENV NODE_ENV=production
+# Chat and web lookups pause for the rest of the UTC day past this much model spend.
+# Override with a DAILY_BUDGET_USD variable on the Cloud Run service.
+ENV DAILY_BUDGET_USD=2
 WORKDIR /app
 RUN chown node:node /app
 USER node

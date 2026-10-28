@@ -39,9 +39,9 @@ The first eval command is free; the second runs every suite and needs a key. Add
 It runs on Google Cloud Run from the [Dockerfile](Dockerfile). Two settings matter whichever way you deploy:
 
 - **Max instances: 1.** Chat sessions and the SQLite database live inside the running copy, so a second copy would split them.
-- **Google sign-in in front (Identity-Aware Proxy).** The app has no login of its own; IAP lets in only the Google accounts you add.
+- **Google sign-in in front (Identity-Aware Proxy).** The app has no login of its own. IAP lets in the Google accounts you add, or anyone with a Google account if you add `allAuthenticatedUsers`.
 
-Use a key from an Anthropic workspace with a spend limit; that limit is the real cap on cost.
+Use a key from an Anthropic workspace with a spend limit; that limit is the real cap on cost. The container also sets `DAILY_BUDGET_USD=2` ([src/budget.ts](src/budget.ts)): once a day's model spend reaches it, chat and web lookups pause until midnight UTC, so one visitor can't use up the month in an afternoon. The count lives in memory, so it starts over if the service restarts.
 
 **From the console (deploys on every push to main):**
 

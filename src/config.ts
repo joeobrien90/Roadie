@@ -7,6 +7,8 @@ export const config = {
   dataDir: process.env.ROADIE_DATA_DIR ?? "data",
   seedDir: process.env.ROADIE_SEED_DIR ?? "data/seed",
   port: Number(process.env.PORT ?? 3000),
+  /** Live demo: chat and web lookups pause for the day once model spend reaches this (src/budget.ts). Unset means no cap. */
+  dailyBudgetUsd: Number(process.env.DAILY_BUDGET_USD) || null,
   models: {
     // Each role runs on the cheapest model that passed its evals (docs/ENGAGEMENT.md,
     // "Cost"). The agent moved to Haiku 5.5 after matching Opus 5.5 on Q&A and

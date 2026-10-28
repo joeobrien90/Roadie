@@ -8,6 +8,7 @@ import type { BetaMessage } from "@anthropic-ai/sdk/resources/beta/messages/mess
 import type { DB } from "./db.ts";
 import { PRICING, WEB_SEARCH_USD } from "./config.ts";
 import type { CreateParams, LLM } from "./llm.ts";
+import { recordSpend } from "./budget.ts";
 
 export type SpanType = "llm" | "tool" | "guard" | "retrieval" | "planner" | "validator";
 
@@ -72,6 +73,8 @@ export class Trace {
     const start = performance.now();
     try {
       const message = await llm.create(params);
+      const cost = costOf(params.model, message.usage);
+      recordSpend(cost);
       this.spans.push({
         type: "llm",
         name,
@@ -80,7 +83,7 @@ export class Trace {
         model: message.model,
         input_tokens: message.usage.input_tokens + (message.usage.cache_read_input_tokens ?? 0),
         output_tokens: message.usage.output_tokens,
-        cost_usd: costOf(params.model, message.usage),
+        cost_usd: cost,
         detail: {
           stop_reason: message.stop_reason,
           cache_read_input_tokens: message.usage.cache_read_input_tokens ?? 0,
