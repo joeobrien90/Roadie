@@ -1,0 +1,10 @@
+node_modules
+.git
+.env
+.env.*
+data/*.db
+data/*.db-*
+data/site.json
+.claude
+art-src
+test

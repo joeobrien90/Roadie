@@ -36,15 +36,35 @@ The first eval command is free; the second runs every suite and needs a key. Add
 
 ## Put it online for demos
 
-[render.yaml](render.yaml) sets up a free Render web service:
+It runs on Google Cloud Run from the [Dockerfile](Dockerfile). Two settings matter whichever way you deploy:
 
-1. On render.com: New > Blueprint, and pick this repo.
-2. Fill in the two secrets it asks for: `ANTHROPIC_API_KEY` (use a key from a workspace with a spend limit, which is the real cap on cost) and `DEMO_PASSWORD`.
-3. Every push to main redeploys.
+- **Max instances: 1.** Chat sessions, the login lockout and the SQLite database live inside the running copy, so a second copy would split them.
+- **Allow unauthenticated access** in Cloud Run. The app's own password page is the lock (below).
+
+Use a key from an Anthropic workspace with a spend limit; that limit is the real cap on cost.
+
+**From the console (deploys on every push to main):**
+
+1. Cloud Run > Deploy container > "Continuously deploy from a repository". Set up with Cloud Build, connect GitHub, pick this repo, branch `^main$`, build type Dockerfile.
+2. Authentication: allow unauthenticated invocations.
+3. Container > Variables & secrets: `DEMO_PASSWORD` as a variable, and `ANTHROPIC_API_KEY` as a secret (create it in Secret Manager from that screen).
+4. Revision scaling: min 0, max 1. Memory 512 MiB is plenty.
+
+**Or from a terminal with gcloud** (Cloud Shell has it), in a checkout of this repo:
+
+```bash
+gcloud secrets create roadie-anthropic-key --data-file=-
+```
+
+Paste the key, then Ctrl+D. If the deploy says it can't read the secret, give Cloud Run's service account (`PROJECT_NUMBER-compute@developer.gserviceaccount.com`) the Secret Manager Secret Accessor role on it.
+
+```bash
+gcloud run deploy roadie --source . --region us-central1 --allow-unauthenticated --max-instances 1 --memory 512Mi --set-env-vars DEMO_PASSWORD=your-password --set-secrets ANTHROPIC_API_KEY=roadie-anthropic-key:latest
+```
 
 With `DEMO_PASSWORD` set, every page asks for it once, then a signed cookie remembers the browser for 30 days ([src/access.ts](src/access.ts)). Ten wrong guesses from one address mean a 15-minute wait. Locally, leave it unset and nothing changes.
 
-On the free plan the site sleeps after a while with no visitors, so open it a minute before a demo. Its disk resets on every deploy and restart, so it always comes back as the seeded demo band; anything saved during a demo is gone after that. Spotify links only work locally (Spotify allows loopback redirects only for this kind of app).
+Cloud Run stops the app when nobody's using it and starts it again on the next visit, which takes a few seconds. Its disk only lasts as long as the running copy, so every start (and every deploy) brings back the seeded demo band; anything saved during a demo is gone after that. Spotify links only work locally (Spotify allows loopback redirects only for this kind of app).
 
 ## Around the app
 
