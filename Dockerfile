@@ -8,7 +8,7 @@ ENV NODE_ENV=production
 # Override with a DAILY_BUDGET_USD variable on the Cloud Run service.
 ENV DAILY_BUDGET_USD=2
 # The OAuth client for "Sign in with Google" (not a secret). Empty means every request is refused.
-ENV GOOGLE_CLIENT_ID=
+ENV GOOGLE_CLIENT_ID=116289251639-ffe062burv6po4v63qqn416q62hi5cgq.apps.googleusercontent.com
 WORKDIR /app
 RUN chown node:node /app
 USER node
