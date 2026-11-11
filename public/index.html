@@ -27,7 +27,7 @@
       <span class="ink-art logo" aria-hidden="true"></span>
       <div class="title-block">
         <!-- The name and slogan come from the open site (Under the Hood > This site); these are the demo defaults. -->
-        <h1 class="title" id="site-title" aria-label="Roadie"><span aria-hidden="true">R</span><span aria-hidden="true">O</span><span aria-hidden="true">A</span><span aria-hidden="true">D</span><span aria-hidden="true">I</span><span aria-hidden="true">E</span></h1>
+        <h1 class="title" id="site-title" aria-label="Roadie"><span aria-hidden="true" style="--i:0">R</span><span aria-hidden="true" style="--i:1">O</span><span aria-hidden="true" style="--i:2">A</span><span aria-hidden="true" style="--i:3">D</span><span aria-hidden="true" style="--i:4">I</span><span aria-hidden="true" style="--i:5">E</span></h1>
         <p class="subtitle" id="site-tagline">a Little City Pigeons assistant</p>
       </div>
       <p class="margin-note" aria-hidden="true"><span>on the road,</span><span class="caps">FALL TOUR '26</span></p>
@@ -169,7 +169,8 @@
 
       <!-- How it works: a study guide to the app. Live numbers come from /api/how. -->
       <section class="view how" id="view-how" hidden>
-        <header class="view-head"><h2 id="how-title">How Roadie Works</h2><p class="scrawl small">a map of the machine, for learning to explain it</p></header>
+        <header class="view-head"><h2 id="how-title">How Roadie Works</h2><p class="scrawl small"><span class="visitor-only">what happens behind the scenes when you ask it something</span><span class="practice-only">a map of the machine, for learning to explain it</span></p></header>
+        <!-- #howJoe shows this same page with the practice notes (talking points, interview questions). It isn't linked anywhere. -->
 
         <nav class="how-toc" aria-label="On this page">
           <a href="#how-pitch">the short version</a>
@@ -182,14 +183,14 @@
           <a href="#how-evals">evals</a>
           <a href="#how-data">data sources</a>
           <a href="#how-stack">tech stack</a>
-          <a href="#how-fde">talking about it</a>
+          <a href="#how-fde" class="practice-only">talking about it</a>
         </nav>
 
         <section class="how-sec" id="how-pitch">
           <h3>The short version</h3>
           <p class="how-lede">Roadie is an AI assistant for a gigging cover band. It answers questions from the band's own charts, builds setlists that fit the time slot without repeating the last show at that bar, logs what was played, and makes practice drum loops.</p>
           <p>Under the hood it's one agent with <span data-how="tool-count">eleven</span> tools. The setlist planner is a sub-agent whose drafts get checked by plain code. The web lookup is limited to a few music-reference sites. Guardrails sit on the way in and the way out, and nothing gets saved until a person clicks Confirm. Every request leaves a trace, and a set of evals decides whether a change ships, including which model each part runs on.</p>
-          <p class="say">say it like this: "The model decides what to do. Code checks anything with a right answer. A person approves anything that changes the band's records."</p>
+          <p class="say practice-only">say it like this: "The model decides what to do. Code checks anything with a right answer. A person approves anything that changes the band's records."</p>
         </section>
 
         <section class="how-sec" id="how-map">
@@ -253,7 +254,7 @@
 
         <section class="how-sec" id="how-walk">
           <h3>One request, start to finish</h3>
-          <p>The demo request: <em>"Build two 60-minute sets for the Blue Note Tavern on Nov 14. Nothing from our last show there, and end set 1 on a jam."</em> The trace names in quotes are what you'll see on the Under the Hood tab.</p>
+          <p>An example request: <em>"Build two 60-minute sets for the Blue Note Tavern on Nov 14. Nothing from our last show there, and end set 1 on a jam."</em> The trace names in quotes are what you'll see on the Under the Hood tab.</p>
           <ol class="walk">
             <li><strong>Screen the input.</strong> Length and override checks run first. Trace: "input screen".</li>
             <li><strong>Agent turn 1.</strong> The agent model gets the cached system prompt, today's date, the tool list and the message. It decides it needs history first. Trace: "agent turn 1".</li>
@@ -280,7 +281,7 @@
           <p>Each part of the app runs on the cheapest model that passed its own evals. Moving a role is a config change (<code>ROADIE_AGENT_MODEL</code> and friends), and the evals decide whether it sticks.</p>
           <div class="table-wrap"><table class="how-table" id="how-models-table"><tr><td class="scrawl small">loading…</td></tr></table></div>
           <p class="how-note">Opus and Sonnet requests ask for a server-side fallback if a safety check declines them; Haiku 5.5 doesn't support that, so its requests leave it out. Every call sets its effort level explicitly. Web searches cost <span data-how="search-price">$10 per 1,000</span> on top of tokens, whatever the model.</p>
-          <p class="say">say it like this: "I didn't pick a model, I picked a bar. Every role started on Opus, and each one moves to something cheaper only when it matches Opus on that role's evals."</p>
+          <p class="say practice-only">say it like this: "I didn't pick a model, I picked a bar. Every role started on Opus, and each one moves to something cheaper only when it matches Opus on that role's evals."</p>
         </section>
 
         <section class="how-sec" id="how-guards">
@@ -307,7 +308,7 @@
             <dt>totals</dt><dd>Total time and cost for the request.</dd>
           </dl>
           <p>Traces live in the same SQLite file (<span data-how="traces">0</span> so far). The evals use them too: the cost and latency numbers on the report card come straight from traces.</p>
-          <p class="say">the story: the web lookup once said Low Rider was 72 BPM and labeled it a web lookup. The trace showed 3 seconds and zero searches, so it had answered from memory. Now a lookup has to search, and an answer without a search is labeled unverified.</p>
+          <p class="say practice-only">the story: the web lookup once said Low Rider was 72 BPM and labeled it a web lookup. The trace showed 3 seconds and zero searches, so it had answered from memory. Now a lookup has to search, and an answer without a search is labeled unverified.</p>
         </section>
 
         <section class="how-sec" id="how-evals">
@@ -319,7 +320,7 @@
 npm run eval:compare
 npm run eval:compare -- --labels opus55,sonnet55,haiku55</pre>
           <p>Most checks are deterministic: a regex on a known fact, "did it call a tool", "did the database change". Only setlist taste uses a model as judge, because "does this set flow well" has no regex. The judge stays on the strongest model and is told the hard rules were already checked in code.</p>
-          <p class="say">the story: two early failures were the eval's fault, not the agent's. One asked to log "tonight's show" with a date two days away, and the agent rightly asked which date was right. Read the transcripts before you change the prompt.</p>
+          <p class="say practice-only">the story: two early failures were the eval's fault, not the agent's. One asked to log "tonight's show" with a date two days away, and the agent rightly asked which date was right. Read the transcripts before you change the prompt.</p>
         </section>
 
         <section class="how-sec" id="how-data">
@@ -347,10 +348,10 @@ npm run eval:compare -- --labels opus55,sonnet55,haiku55</pre>
             <dt>Front end</dt><dd>Plain HTML, CSS and JavaScript, no framework. The drum machine is Web Audio with a scheduler that runs a little ahead so it keeps time.</dd>
             <dt>Tests</dt><dd>Node's built-in test runner. A scripted fake model stands in for Claude, so the agent loop, planner and guards are tested for free and the same way every time.</dd>
           </dl>
-          <p class="say">why so plain: the customer is a band with one laptop. Fewer moving parts means fewer things to break at a gig, and anyone can read the whole thing.</p>
+          <p class="say practice-only">why so plain: the customer is a band with one laptop. Fewer moving parts means fewer things to break at a gig, and anyone can read the whole thing.</p>
         </section>
 
-        <section class="how-sec" id="how-fde">
+        <section class="how-sec practice-only" id="how-fde">
           <h3>Talking about it as a forward deployed engineer</h3>
           <p>The app is the evidence, and the process is the point. Tell it in the order it happened. The full write-up is in <code>docs/ENGAGEMENT.md</code>.</p>
           <ol class="walk">
@@ -401,8 +402,12 @@ npm run eval:compare -- --labels opus55,sonnet55,haiku55</pre>
 
       <!-- This site: which database is open, and the names on the masthead. -->
       <section class="view" id="view-site" hidden>
-        <header class="view-head"><h2>This Site</h2><p class="scrawl small">one database per band: swap the demo for your own</p></header>
-        <div class="site-grid">
+        <header class="view-head"><h2>This Site</h2><p class="scrawl small" id="site-sub">one database per band: swap the demo for your own</p></header>
+        <!-- Only on your own machine: look at the visitor demo, and back. -->
+        <p class="view-switch-row"><button type="button" class="view-switch" id="view-switch" hidden></button></p>
+        <!-- Shown instead of the grid below when this is the demo band (always, on the live site). -->
+        <div class="site-demo inked" id="site-demo" hidden></div>
+        <div class="site-grid" id="site-manage">
           <div>
             <h3 class="site-h">databases in <code>data/</code></h3>
             <ul class="site-list" id="site-list"></ul>
@@ -431,10 +436,11 @@ npm run eval:compare -- --labels opus55,sonnet55,haiku55</pre>
       </section>
     </main>
 
-    <footer class="colophon">
-      <span id="status">checking the wiring…</span>
-      <button type="button" class="paper-swap" id="paper-swap" aria-label="Change paper color"><i aria-hidden="true"></i><span id="paper-name">turquoise card</span></button>
-    </footer>
+    <!-- Page-wide switches, fixed in the bottom-right corner. -->
+    <div class="corner-buttons">
+      <button type="button" class="corner-btn" id="psyche" aria-pressed="false" aria-label="Psychedelic mode" title="psychedelic mode"><span class="ink-art flower-icon" aria-hidden="true"></span></button>
+      <button type="button" class="corner-btn" id="paper-swap" aria-label="Change paper color" title="change the paper"><span class="ink-art spiral" aria-hidden="true"></span></button>
+    </div>
   </div>
   <!-- Song panel: one song's lyrics, chords and drums, opened from chat answers and the songbook. -->
   <dialog class="song-panel" id="song-panel" aria-labelledby="sp-title">
@@ -453,6 +459,7 @@ npm run eval:compare -- --labels opus55,sonnet55,haiku55</pre>
 
   <script src="drums.js"></script>
   <script src="how.js"></script>
+  <script src="psychedelic.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

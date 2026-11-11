@@ -7,6 +7,10 @@ export const config = {
   dataDir: process.env.ROADIE_DATA_DIR ?? "data",
   seedDir: process.env.ROADIE_SEED_DIR ?? "data/seed",
   port: Number(process.env.PORT ?? 3000),
+  /** The live site: serve only the demo band (in memory, reset on a timer), never a database of yours. */
+  publicDemo: process.env.ROADIE_PUBLIC_DEMO === "1",
+  /** How often the demo is rebuilt from the seed. */
+  demoResetHours: Number(process.env.DEMO_RESET_HOURS) || 6,
   /** Live demo: Sign in with Google (src/access.ts). Unset locally means no sign-in. */
   googleClientId: process.env.GOOGLE_CLIENT_ID || null,
   /** Live demo: chat and web lookups pause for the day once model spend reaches this (src/budget.ts). Unset means no cap. */

@@ -4,6 +4,9 @@
 # the running copy, so every new start is the demo band fresh.
 FROM node:24-slim
 ENV NODE_ENV=production
+# The live site only serves the demo band, rebuilt in memory every 6 hours or from
+# its Reset button. Your own database stays on your machine.
+ENV ROADIE_PUBLIC_DEMO=1
 # Chat and web lookups pause for the rest of the UTC day past this much model spend.
 # Override with a DAILY_BUDGET_USD variable on the Cloud Run service.
 ENV DAILY_BUDGET_USD=2

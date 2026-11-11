@@ -8,7 +8,9 @@ import { join } from "node:path";
 import { z } from "zod";
 import { openDb, allSongs, getSongById, playsForSong, recentShows, type DB } from "./db.ts";
 import { dbPathFor, DEMO_PROFILE, listSites, readProfile, rememberDbPath, samePath, saveProfile, SiteProfileSchema, startupDbPath, type SiteProfile } from "./site.ts";
-import { backfillFromSeed, seedDatabase } from "./seed.ts";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { getCookie, setCookie } from "hono/cookie";
+import { backfillFromSeed, seedDatabase, seededMemoryDb } from "./seed.ts";
 import { config, hasCredentials, PRICING, WEB_SEARCH_USD } from "./config.ts";
 import { AnthropicLLM } from "./llm.ts";
 import { newSession, runAgent, type Session } from "./agent/orchestrator.ts";
@@ -29,10 +31,38 @@ import { requireGoogleSignIn } from "./access.ts";
 
 const sessions = new Map<string, Session>();
 
-// The open site. Routes read `db` when they run, so switching sites (Under the
-// Hood > This site) swaps the database for every page without a restart.
+// Two sites can be open at once:
+// - yours: a database file, switchable on Under the Hood > This site;
+// - the demo: the seeded demo band in memory, rebuilt every few hours or from
+//   its Reset button, so a visitor always meets a clean copy.
+// The live site (ROADIE_PUBLIC_DEMO=1) only ever serves the demo, so nothing of
+// yours is on it. Locally you see yours, with a switch to view the demo as a
+// visitor would. Routes read `db` as they run, which points at the site this
+// request is viewing.
+type View = "mine" | "demo";
 let dbPath = startupDbPath();
-let db = openSite(dbPath);
+let mine: DB | null = config.publicDemo ? null : openSite(dbPath);
+let demo = { db: seededMemoryDb(), builtAt: Date.now() };
+const viewingNow = new AsyncLocalStorage<View>();
+const viewing = (): View => viewingNow.getStore() ?? (config.publicDemo ? "demo" : "mine");
+
+function demoDb(): DB {
+  if (Date.now() - demo.builtAt > config.demoResetHours * 3_600_000) resetDemo();
+  return demo.db;
+}
+function resetDemo() {
+  // The old copy isn't closed: a chat still running on it finishes, then it's dropped.
+  demo = { db: seededMemoryDb(), builtAt: Date.now() };
+  for (const key of sessions.keys()) if (key.startsWith("demo:")) sessions.delete(key);
+  console.log("Demo rebuilt from the seed.");
+}
+const db: DB = new Proxy({} as DB, {
+  get(_target, key) {
+    const real = viewing() === "demo" ? demoDb() : mine!;
+    const value = Reflect.get(real, key, real);
+    return typeof value === "function" ? value.bind(real) : value;
+  },
+});
 
 function openSite(path: string, start?: { seed: boolean; profile?: SiteProfile }): DB {
   const firstRun = !existsSync(path);
@@ -52,11 +82,11 @@ function openSite(path: string, start?: { seed: boolean; profile?: SiteProfile }
 function switchSite(path: string, start?: { seed: boolean; profile?: SiteProfile }) {
   if (samePath(path, dbPath)) return;
   const next = openSite(path, start);
-  db.close();
-  db = next;
+  mine!.close();
+  mine = next;
   dbPath = path;
   // Chats and their drafts belong to the band they were about.
-  sessions.clear();
+  for (const key of sessions.keys()) if (key.startsWith("mine:")) sessions.delete(key);
   rememberDbPath(path);
   console.log(`Switched to ${path}`);
 }
@@ -64,13 +94,45 @@ const llm = hasCredentials() ? new AnthropicLLM() : null;
 const app = new Hono();
 requireGoogleSignIn(app, { clientId: config.googleClientId, production: process.env.NODE_ENV === "production", appName: () => readProfile(db).app_name });
 
+const VIEW_COOKIE = "roadie_view";
+app.use("*", (c, next) => viewingNow.run(config.publicDemo || getCookie(c, VIEW_COOKIE) === "demo" ? "demo" : "mine", next));
+
 app.get("/api/status", (c) =>
   c.json({ llm_configured: Boolean(llm), models: config.models, retriever: config.retriever, prompt_version: PROMPT_VERSION }),
 );
 
 // ---------- this site: which database is open, and the names on it ----------
-const siteState = () => ({ open: dbPath, profile: readProfile(db), sites: listSites({ path: dbPath, db }) });
+const siteState = () =>
+  viewing() === "demo"
+    ? {
+        view: "demo",
+        open: "the demo (in memory)",
+        profile: readProfile(db),
+        sites: [],
+        demo: { built_at: new Date(demo.builtAt).toISOString(), resets_every_hours: config.demoResetHours, public: config.publicDemo },
+      }
+    : { view: "mine", open: dbPath, profile: readProfile(db), sites: listSites({ path: dbPath, db: mine! }), demo: null };
 app.get("/api/site", (c) => c.json(siteState()));
+
+// The demo's name, lineup and database stay put; visitors can reset it instead.
+const DEMO_LOCKED = "The demo band can't be renamed or swapped for another database. Reset it to start fresh.";
+app.use("/api/site", async (c, next) => (c.req.method !== "GET" && viewing() === "demo" ? c.json({ error: DEMO_LOCKED }, 403) : next()));
+app.use("/api/site/*", async (c, next) => (viewing() === "demo" ? c.json({ error: DEMO_LOCKED }, 403) : next()));
+app.use("/api/sites", async (c, next) => (viewing() === "demo" ? c.json({ error: DEMO_LOCKED }, 403) : next()));
+
+app.post("/api/demo/reset", (c) => {
+  if (viewing() !== "demo") return c.json({ error: "Switch to the demo first." }, 400);
+  resetDemo();
+  return c.json(siteState());
+});
+// Locally: look at the demo as a visitor would, and back. The live site is always the demo.
+app.post("/api/view", async (c) => {
+  if (config.publicDemo) return c.json({ error: "This site only shows the demo." }, 403);
+  const view: View = (await c.req.json<{ view?: string }>().catch(() => ({ view: "" }))).view === "demo" ? "demo" : "mine";
+  setCookie(c, VIEW_COOKIE, view, { path: "/", sameSite: "Lax", httpOnly: true });
+  return viewingNow.run(view, () => c.json(siteState()));
+});
+
 app.put("/api/site", async (c) => {
   try {
     saveProfile(db, await c.req.json());
@@ -81,7 +143,7 @@ app.put("/api/site", async (c) => {
 });
 app.post("/api/site/open", async (c) => {
   const body = await c.req.json<{ name?: string }>();
-  const target = listSites({ path: dbPath, db }).find((s) => s.name === body.name);
+  const target = listSites({ path: dbPath, db: mine! }).find((s) => s.name === body.name);
   if (!target) return c.json({ error: "No database by that name in the data folder." }, 404);
   switchSite(target.path);
   return c.json(siteState());
@@ -109,8 +171,10 @@ app.post("/api/chat", async (c) => {
   const over = overBudget(config.dailyBudgetUsd);
   if (over) return c.json({ session_id: body.session_id, reply: over, cards: [] });
   const sessionId = body.session_id || crypto.randomUUID();
-  const session = sessions.get(sessionId) ?? newSession(sessionId);
-  sessions.set(sessionId, session);
+  // A chat belongs to the site it started on: yours and the demo never share one.
+  const key = `${viewing()}:${sessionId}`;
+  const session = sessions.get(key) ?? newSession(sessionId);
+  sessions.set(key, session);
   const onStep = (type: string, name: string) => progress.set(sessionId, { type, name });
   try {
     const result = await runAgent({ db, llm, session, onStep }, String(body.message ?? ""));

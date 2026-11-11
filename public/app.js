@@ -34,18 +34,23 @@ const money = (x) => (x < 0.01 ? `$${(x || 0).toFixed(4)}` : `$${x.toFixed(3)}`)
 const loaders = {};
 // The views that live under the "under the hood" tab, each with its own sub-tab.
 const HOOD = ["traces", "evals", "how", "site"];
+// #howJoe is the how-it-works page plus my practice notes (talking points,
+// interview questions). Same page, not linked anywhere.
+const pageFor = (view) => (view === "howJoe" ? "how" : view);
 function show(view) {
-  document.querySelectorAll(".view").forEach((v) => (v.hidden = v.id !== `view-${view}`));
-  const navView = view === "jam" ? "gigs" : HOOD.includes(view) ? "traces" : view;
+  const page = pageFor(view);
+  document.querySelectorAll(".view").forEach((v) => (v.hidden = v.id !== `view-${page}`));
+  $("#view-how").classList.toggle("practice", view === "howJoe");
+  const navView = page === "jam" ? "gigs" : HOOD.includes(page) ? "traces" : page;
   document.querySelectorAll(".nav-btn").forEach((b) => (b.dataset.view === navView ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
-  $("#hood-tabs").hidden = !HOOD.includes(view);
-  document.querySelectorAll("#hood-tabs a").forEach((a) => (a.dataset.hood === view ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  $("#hood-tabs").hidden = !HOOD.includes(page);
+  document.querySelectorAll("#hood-tabs a").forEach((a) => (a.dataset.hood === page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   if (!["drummer", "chat", "jam"].includes(view)) window.DrumMachine.stop();
   if (view !== "jam") leaveJam();
   // Keep the tab in the URL so a refresh (or the Spotify sign-in) comes back to it.
   const hash = location.hash.slice(1);
   if (hash !== view && !hash.startsWith(`${view}-`)) history.replaceState(null, "", view === "chat" ? location.pathname + location.search : `#${view}`);
-  return loaders[view]?.();
+  return loaders[page]?.();
 }
 document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
 const VIEWS = ["chat", "library", "gigs", "drummer", ...HOOD];
@@ -53,17 +58,13 @@ const VIEWS = ["chat", "library", "gigs", "drummer", ...HOOD];
 const RENAMED = { shows: "gigs", practice: "drummer" };
 // Section links inside the how-it-works page (#how-tools) belong to that page;
 // #jam-3 is jam mode for saved setlist 3.
-const viewFor = (hash) => (hash.startsWith("how-") ? "how" : /^jam-\d+$/.test(hash) ? "jam" : VIEWS.includes(hash) ? hash : RENAMED[hash] ?? null);
+const viewFor = (hash) => (hash.startsWith("how-") ? "how" : /^jam-\d+$/.test(hash) ? "jam" : VIEWS.includes(hash) || hash === "howJoe" ? hash : RENAMED[hash] ?? null);
 window.addEventListener("hashchange", () => {
-  const view = viewFor(location.hash.slice(1));
-  if (view && (document.getElementById(`view-${view}`).hidden || view === "jam")) show(view);
-});
-
-// ---------- status ----------
-api("/api/status").then((s) => {
-  $("#status").textContent = s.llm_configured
-    ? `plugged into ${s.models.agent}, searching with ${s.retriever}, prompt ${s.prompt_version}`
-    : "not plugged in yet: add your API key to .env and restart";
+  const hash = location.hash.slice(1);
+  // A section link inside how-it-works just scrolls; it keeps the page as it is.
+  if (hash.startsWith("how-") && !$("#view-how").hidden) return;
+  const view = viewFor(hash);
+  if (view && (document.getElementById(`view-${pageFor(view)}`).hidden || view === "jam" || pageFor(view) === "how")) show(view);
 });
 
 // ---------- paper colors ----------
@@ -93,7 +94,7 @@ function applyPaper(index) {
     "--squiggle",
     svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 8' preserveAspectRatio='none'><path d='M1 4 C 30 1, 50 7, 80 4 S 140 2, 170 5 S 240 7, 299 3' fill='none' stroke='${p.ink}' stroke-width='1.6' stroke-linecap='round'/></svg>`),
   );
-  $("#paper-name").textContent = p.name;
+  $("#paper-swap").title = `change the paper (now: ${p.name})`;
   try {
     localStorage.setItem("roadie-paper", String(index % PAPERS.length));
   } catch {
@@ -124,7 +125,8 @@ function applySite(profile) {
   const title = $("#site-title");
   title.setAttribute("aria-label", name);
   // One crooked letter per span (the nth-child rules in styles.css); spaces keep their width.
-  title.innerHTML = [...name.toUpperCase()].map((ch) => `<span aria-hidden="true">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("");
+  // --i staggers the letters' drop-in on load (styles.css, "intro").
+  title.innerHTML = [...name.toUpperCase()].map((ch, i) => `<span aria-hidden="true" style="--i:${i}">${ch === " " ? "&nbsp;" : esc(ch)}</span>`).join("");
   // Six letters fill the line at the old size; longer names shrink to fit.
   title.style.fontSize = name.length > 6 ? `clamp(2.6rem, ${(78 / name.length).toFixed(2)}vw, ${(57 / name.length).toFixed(2)}rem)` : "";
   $("#site-tagline").textContent = profile.tagline;
@@ -134,11 +136,40 @@ function applySite(profile) {
   $("#how-title").textContent = `How ${name} Works`;
   drawSuggestions();
 }
-api("/api/site").then((s) => applySite(s.profile));
+api("/api/site").then((s) => {
+  applySite(s.profile);
+  drawViewSwitch(s);
+});
+
+// On your own machine the footer switches between your site and the demo visitors
+// get. The live site only has the demo, so the switch never shows there.
+function drawViewSwitch(state) {
+  const b = $("#view-switch");
+  b.hidden = Boolean(state.demo?.public);
+  const toDemo = state.view !== "demo";
+  b.textContent = toDemo ? "see the visitor demo" : "viewing the visitor demo: back to my site";
+  b.onclick = () => openSite(b, () => api("/api/view", { method: "POST", body: JSON.stringify({ view: toDemo ? "demo" : "mine" }) }));
+}
+
+// The demo band can't be renamed or swapped, only reset.
+function drawDemo(state) {
+  const box = $("#site-demo");
+  box.hidden = state.view !== "demo";
+  $("#site-manage").hidden = state.view === "demo";
+  $("#site-sub").textContent = state.view === "demo" ? "a demo band anyone can try out" : "one database per band: swap the demo for your own";
+  if (state.view !== "demo") return;
+  const built = new Date(state.demo.built_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  box.innerHTML = `<h3 class="site-h">this is the demo band</h3>
+    <p>Everyone who visits sees this copy of ${esc(state.profile.band_name)}. It's rebuilt from scratch every ${state.demo.resets_every_hours} hours (last at ${esc(built)}), so anything saved here goes away then. Resetting starts it over now, for everyone.</p>
+    <div class="form-actions"><button class="stamp" type="button" id="demo-reset">RESET THE DEMO</button><span class="saved" id="demo-reset-status" aria-live="polite"></span></div>`;
+  $("#demo-reset").addEventListener("click", (e) => openSite(e.target, () => api("/api/demo/reset", { method: "POST" }), $("#demo-reset-status")));
+}
 
 const formData = (form) => Object.fromEntries(new FormData(form).entries());
 function drawSite(state) {
   applySite(state.profile);
+  drawDemo(state);
+  if (state.view === "demo") return;
   $("#site-open-file").textContent = state.open.replaceAll("\\", "/");
   const form = $("#site-profile");
   for (const [k, v] of Object.entries(state.profile)) if (form.elements[k]) form.elements[k].value = v;
@@ -194,20 +225,27 @@ $("#site-new").addEventListener("submit", (e) => {
 
 // ---------- chat ----------
 // The demo band gets questions about its own songs; any other band gets ones that work on any songbook.
+// One example from each kind of thing Roadie can do, picked fresh on every load.
 const DEMO_SUGGESTIONS = [
-  "Build two 60-minute sets for the Blue Note Tavern on Nov 14. Nothing from our last show there, and end set 1 on a jam.",
-  "Who takes the first solo on Tennessee Jed, and how do we end it?",
-  "Give me a practice loop for Shakedown Street.",
-  "Find a tab for Sugar Magnolia.",
-  "Can I get the lyrics for Shady Grove?",
-  "When did we last play Scarlet > Fire, and where?",
+  [
+    "Build two 60-minute sets for the Blue Note Tavern on Nov 14. Nothing from our last show there, and end set 1 on a jam.",
+    "Plan a mellow 45-minute set for a brewery patio, ending on something everyone can sing.",
+  ],
+  ["Who takes the first solo on Tennessee Jed, and how do we end it?", "What key is Bertha in, and who sings it?", "How does the jam in Eyes of the World start?"],
+  ["Pull up a drum beat for Shakedown Street.", "Make me a shuffle beat at 96 BPM to practice with.", "Pull up a drum beat for Superstition by Stevie Wonder."],
+  ["What's the tempo and key of Low Rider by War?", "Is September by Earth, Wind & Fire in 4/4, and how fast is it?"],
+  ["Find a tab for Sugar Magnolia.", "Can I get the lyrics for Shady Grove?"],
+  ["When did we last play Scarlet > Fire, and where?", "Which songs are we still learning?", "What did we play at our last gig?"],
+  ["Log last night's show at the Blue Note: Bertha, Shady Grove, then Scarlet > Fire."],
 ];
 const ANY_BAND_SUGGESTIONS = [
-  "Build a 45-minute set from our ready songs.",
-  "Which songs are we still learning?",
-  "Give me a practice loop for Low Rider.",
-  "Find a tab for Lovely Day.",
+  ["Build a 45-minute set from our ready songs."],
+  ["Pull up a drum beat for Low Rider.", "Make me a funk beat at 100 BPM to practice with."],
+  ["What's the tempo and key of September by Earth, Wind & Fire?"],
+  ["Find a tab for Lovely Day."],
+  ["Which songs are we still learning?", "What did we play at our last gig?"],
 ];
+const pickOne = (list) => list[Math.floor(Math.random() * list.length)];
 let sessionId = null;
 const log = $("#chat-log");
 
@@ -215,7 +253,7 @@ function drawSuggestions() {
   const box = $("#suggestions");
   if (!box) return;
   box.innerHTML = "";
-  for (const s of site.band_name === "Little City Pigeons" ? DEMO_SUGGESTIONS : ANY_BAND_SUGGESTIONS) {
+  for (const s of (site.band_name === "Little City Pigeons" ? DEMO_SUGGESTIONS : ANY_BAND_SUGGESTIONS).map(pickOne)) {
     const b = document.createElement("button");
     b.type = "button";
     b.innerHTML = `<span class="ink-art spiral" aria-hidden="true"></span><span>${esc(s)}</span>`;
