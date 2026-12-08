@@ -117,14 +117,14 @@ function switchSite(path: string, start?: { seed: boolean; profile?: SiteProfile
 }
 const llm = hasCredentials() ? new AnthropicLLM() : null;
 const app = new Hono();
+// The demo points anyone looking for the band's own site there, before asking them to sign in.
+if (config.mode === "demo" && config.bandUrl) app.get("/:band{[Pp]igeons}", (c) => c.redirect(config.bandUrl!));
 requireGoogleSignIn(app, { clientId: config.googleClientId, production: process.env.NODE_ENV === "production", appName: () => readProfile(db).app_name });
 
 const VIEW_COOKIE = "roadie_view";
 app.use("*", (c, next) =>
   viewingNow.run(config.mode === "demo" ? "demo" : config.mode === "band" ? "mine" : getCookie(c, VIEW_COOKIE) === "demo" ? "demo" : "mine", next),
 );
-// The demo points anyone looking for the band's own site there.
-if (config.mode === "demo" && config.bandUrl) app.get("/:band{[Pp]igeons}", (c) => c.redirect(config.bandUrl!));
 // Who's signed in, for the listening club and practice poll.
 app.get("/api/me", (c) => c.json({ ...userOf(c), mode: config.mode }));
 

@@ -8,6 +8,8 @@
 FROM node:24-slim
 ENV NODE_ENV=production
 ENV ROADIE_MODE=demo
+# Where roadie.cloud.run/pigeons sends people: the band's own site.
+ENV BAND_URL=https://pigeons.cloud.run
 # Chat and web lookups pause for the rest of the UTC day past this much model spend.
 # Override with a DAILY_BUDGET_USD variable on the Cloud Run service.
 ENV DAILY_BUDGET_USD=2
