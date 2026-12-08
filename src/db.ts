@@ -140,6 +140,15 @@ CREATE TABLE IF NOT EXISTS jam_votes (
   voted_at TEXT NOT NULL,
   PRIMARY KEY (date, voter_email)
 );
+-- Who may sign in to a band site, beyond ALLOWED_EMAILS (src/members.ts).
+-- 'pending' is someone who signed in, wasn't on the list, and asked to join.
+CREATE TABLE IF NOT EXISTS site_members (
+  email TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('pending', 'approved')),
+  asked_at TEXT NOT NULL,
+  approved_at TEXT
+);
 `;
 
 // Columns added after the first release. openDb() adds any that are missing, so

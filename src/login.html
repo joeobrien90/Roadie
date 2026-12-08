@@ -20,8 +20,8 @@
   <main class="gate">
     <span class="ink-art logo" aria-hidden="true"></span>
     <h1 class="gate-title">{{app}}</h1>
-    <p class="scrawl">sign in to try the demo</p>
-    <!-- Google's button; any Google account works. Returning visitors are signed in automatically. -->
+    <p class="scrawl">{{prompt}}</p>
+    <!-- Google's button. Returning visitors are signed in automatically. -->
     <div id="g_id_onload" data-client_id="{{client_id}}" data-callback="signedIn" data-auto_select="true" data-ux_mode="popup"></div>
     <div class="g_id_signin" data-type="standard" data-theme="outline" data-size="large" data-shape="pill" data-text="signin_with"></div>
     <p class="scrawl small gate-status" id="gate-status" aria-live="polite"></p>

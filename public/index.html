@@ -41,7 +41,7 @@
       <!-- The Pigeons' extras: shown when This site has them switched on. -->
       <button class="nav-btn extras-nav" data-view="club" hidden>listening club</button>
       <button class="nav-btn extras-nav" data-view="practice" hidden>practice</button>
-      <button class="nav-btn" data-view="traces">under the hood</button>
+      <button class="nav-btn" data-view="traces">under the hood<span class="nav-badge" id="hood-badge" hidden></span></button>
     </nav>
 
     <main>
@@ -447,6 +447,16 @@ npm run eval:compare -- --labels opus55,sonnet55,haiku55</pre>
         <!-- Shown instead of the grid below when this is the demo band (always, on the live site). -->
         <div class="site-demo inked" id="site-demo" hidden></div>
         <div class="site-grid" id="site-manage">
+          <!-- Band sites only: who can sign in. Bandmates who aren't on the list yet ask to join when they sign in. -->
+          <div id="site-members" hidden>
+            <h3 class="site-h">who can sign in</h3>
+            <div id="members-waiting"></div>
+            <ul class="site-list" id="members-list"></ul>
+            <form class="song-form site-new" id="member-add" novalidate>
+              <label>let someone in <span class="hint">the Gmail or Google account they sign in with</span><input name="email" type="email" placeholder="bandmate@gmail.com" maxlength="120" required autocomplete="off"></label>
+              <div class="form-actions"><button class="stamp" type="submit">LET IN</button><span class="saved" id="member-add-status" aria-live="polite"></span></div>
+            </form>
+          </div>
           <div>
             <h3 class="site-h">databases in <code>data/</code></h3>
             <ul class="site-list" id="site-list"></ul>

@@ -28,6 +28,7 @@ import { jamSheet, songSheet } from "./jam.ts";
 import * as spotify from "./spotify.ts";
 import { overBudget } from "./budget.ts";
 import { isAdmin, requireGoogleSignIn, userOf } from "./access.ts";
+import { approveMember, askToJoin, isApprovedMember, listMembers, looksLikeEmail, removeMember } from "./members.ts";
 import { listAlbums, postAlbum } from "./club.ts";
 import { listPoll, proposeDate, voteFor } from "./practice.ts";
 
@@ -119,7 +120,19 @@ const llm = hasCredentials() ? new AnthropicLLM() : null;
 const app = new Hono();
 // The demo points anyone looking for the band's own site there, before asking them to sign in.
 if (config.mode === "demo" && config.bandUrl) app.get("/:band{[Pp]igeons}", (c) => c.redirect(config.bandUrl!));
-requireGoogleSignIn(app, { clientId: config.googleClientId, production: process.env.NODE_ENV === "production", appName: () => readProfile(db).app_name });
+// A band site lets in ALLOWED_EMAILS plus whoever its admin approves on the This site page;
+// anyone else who signs in is saved as asking to join.
+const bandMembers =
+  config.mode === "band"
+    ? { isMember: (email: string) => isApprovedMember(db, email), askToJoin: (user: { email: string; name: string }) => askToJoin(db, user) }
+    : undefined;
+requireGoogleSignIn(app, {
+  clientId: config.googleClientId,
+  production: process.env.NODE_ENV === "production",
+  appName: () => readProfile(db).app_name,
+  members: bandMembers,
+  prompt: config.mode === "band" ? `sign in, ${config.bandName} only` : undefined,
+});
 
 const VIEW_COOKIE = "roadie_view";
 app.use("*", (c, next) =>
@@ -135,6 +148,31 @@ const ADMIN_ONLY = "Under the hood is only open to this site's admin.";
 const adminOnly = async (c: Context, next: () => Promise<void>) => (isAdmin(userOf(c)) ? next() : c.json({ error: ADMIN_ONLY }, 403));
 for (const path of ["/api/traces", "/api/traces/*", "/api/evals", "/api/how"]) app.use(path, adminOnly);
 app.use("/api/site", async (c, next) => (c.req.method === "GET" ? next() : adminOnly(c, next)));
+app.use("/api/members", adminOnly);
+app.use("/api/members/*", adminOnly);
+
+// ---------- who's in the band site: requests to join, and letting people in ----------
+if (config.mode === "band") {
+  const memberState = () => ({
+    // Set in Cloud Run (ALLOWED_EMAILS); shown so the admin sees everyone, but changed there.
+    fixed: config.allowedEmails,
+    members: listMembers(db).filter((m) => !config.allowedEmails.includes(m.email)),
+  });
+  app.get("/api/members", (c) => c.json(memberState()));
+  app.post("/api/members", async (c) => {
+    const body = await c.req.json<{ email?: unknown; name?: unknown }>().catch(() => ({}) as { email?: unknown; name?: unknown });
+    const email = String(body.email ?? "").trim();
+    if (!looksLikeEmail(email)) return c.json({ error: "That doesn't look like an email address." }, 400);
+    approveMember(db, email, typeof body.name === "string" ? body.name : undefined);
+    return c.json(memberState());
+  });
+  app.delete("/api/members/:email", (c) => {
+    const email = decodeURIComponent(c.req.param("email"));
+    if (config.allowedEmails.includes(email.toLowerCase())) return c.json({ error: "That address is set in Cloud Run (ALLOWED_EMAILS), so it's changed there." }, 400);
+    removeMember(db, email);
+    return c.json(memberState());
+  });
+}
 
 app.get("/api/status", (c) =>
   c.json({ llm_configured: Boolean(llm), models: config.models, retriever: config.retriever, prompt_version: PROMPT_VERSION }),

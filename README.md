@@ -84,7 +84,7 @@ A second Cloud Run service from the same repo, with its own settings:
 4. Variables & secrets: the same `ANTHROPIC_API_KEY` secret, plus:
    - `ROADIE_MODE` = `band`
    - `BAND_NAME` = `The Pigeons` (or whatever the masthead should say)
-   - `ALLOWED_EMAILS` = the band's Gmail addresses, comma-separated. The first one is the site's admin, the only one who sees Under the hood (or list admins in `ADMIN_EMAILS`).
+   - `ALLOWED_EMAILS` = the band's Gmail addresses, comma-separated. The first one is the site's admin, the only one who sees Under the hood (or list admins in `ADMIN_EMAILS`). Bandmates who aren't listed can still sign in: they're asked to join, and the admin lets them in (or adds them by email) on Under the hood → This site.
    - `LITESTREAM_REPLICA_URL` = `gcs://pigeons-roadie/band.db`
 5. Revision scaling: min 0, max 1.
 6. Networking > Custom URLs: claim `pigeons.cloud.run` if it's free (as roadie.cloud.run was), otherwise use the service's run.app address.

@@ -145,6 +145,7 @@ api("/api/me").then((me) => {
   isAdmin = me.admin !== false;
   document.querySelector('.nav-btn[data-view="traces"]').hidden = !isAdmin;
   if (!isAdmin && !$("#hood-tabs").hidden) show("chat");
+  if (isAdmin && me.mode === "band") api("/api/members").then(drawMembers);
 });
 api("/api/site").then((s) => {
   applySite(s.profile);
@@ -169,7 +170,9 @@ function drawDemo(state) {
   $("#site-sub").textContent =
     state.view === "demo" ? "a demo band anyone can try out" : state.mode === "band" ? "your band's name, slogan and lineup" : "one database per band: swap the demo for your own";
   // A band site has exactly one database: no list of others, nothing new to start.
+  // It lists who can sign in there instead.
   $("#site-list").closest("div").hidden = state.mode === "band";
+  $("#site-members").hidden = state.mode !== "band";
   if (state.view !== "demo") return;
   const built = new Date(state.demo.built_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   box.innerHTML = `<h3 class="site-h">this is the demo band</h3>
@@ -218,7 +221,77 @@ async function openSite(button, request, status) {
   }
   location.reload();
 }
-loaders.site = async () => drawSite(await api("/api/site"));
+loaders.site = async () => {
+  const state = await api("/api/site");
+  drawSite(state);
+  if (state.mode === "band") drawMembers(await api("/api/members"));
+};
+
+// ---------- band site: who can sign in ----------
+function drawMembers(state) {
+  if (!state || state.error) return;
+  const waiting = state.members.filter((m) => m.status === "pending");
+  const approved = state.members.filter((m) => m.status === "approved");
+  const badge = $("#hood-badge");
+  badge.textContent = waiting.length ? String(waiting.length) : "";
+  badge.hidden = !waiting.length;
+  badge.title = waiting.length ? `${waiting.length} waiting to join` : "";
+
+  const box = $("#members-waiting");
+  box.innerHTML = waiting.length ? `<p class="scrawl small">asked to join</p><ul class="site-list members-waiting"></ul>` : "";
+  for (const m of waiting) {
+    const asked = new Date(m.asked_at).toLocaleDateString([], { month: "short", day: "numeric" });
+    box.querySelector("ul").appendChild(
+      memberRow(m, `asked ${asked}`, [
+        ["LET IN", "", () => api("/api/members", { method: "POST", body: JSON.stringify({ email: m.email, name: m.name }) })],
+        ["TURN DOWN", "ghost", () => api(`/api/members/${encodeURIComponent(m.email)}`, { method: "DELETE" })],
+      ]),
+    );
+  }
+
+  const list = $("#members-list");
+  list.innerHTML = "";
+  for (const email of state.fixed) list.appendChild(memberRow({ email, name: "" }, "set in Cloud Run", []));
+  for (const m of approved) {
+    list.appendChild(memberRow(m, "", [["REMOVE", "ghost", () => api(`/api/members/${encodeURIComponent(m.email)}`, { method: "DELETE" })]]));
+  }
+}
+function memberRow(m, note, actions) {
+  const li = document.createElement("li");
+  li.innerHTML = `<div><strong>${esc(m.name || m.email.split("@")[0])}</strong> <span class="scrawl small">${esc(note)}</span></div><small>${esc(m.email)}</small>`;
+  const group = document.createElement("span");
+  group.className = "member-actions";
+  for (const [label, kind, request] of actions) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `stamp ${kind}`.trim();
+    b.textContent = label;
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      const res = await request();
+      if (res.error) {
+        b.disabled = false;
+        return void ($("#member-add-status").textContent = res.error);
+      }
+      drawMembers(res);
+    });
+    group.appendChild(b);
+  }
+  if (actions.length) li.appendChild(group);
+  return li;
+}
+$("#member-add").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const status = $("#member-add-status");
+  const email = e.target.elements.email.value.trim();
+  if (!email) return void (status.textContent = "Type their email first.");
+  status.textContent = "adding…";
+  const res = await api("/api/members", { method: "POST", body: JSON.stringify({ email }) });
+  if (res.error) return void (status.textContent = res.error);
+  e.target.reset();
+  drawMembers(res);
+  status.textContent = `${email} can sign in now`;
+});
 $("#site-profile").addEventListener("submit", async (e) => {
   e.preventDefault();
   const status = $("#site-profile-status");

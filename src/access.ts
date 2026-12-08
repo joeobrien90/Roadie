@@ -26,7 +26,6 @@ export interface User {
 export function userOf(c: Context): User {
   return ((c as unknown as { get(key: string): unknown }).get("user") as User | undefined) ?? { email: "local", name: config.localName };
 }
-/** Anyone, when the list is empty (the demo); otherwise only the emails on it (a band's own site). */
 /**
  * Whether this person sees Under the hood. On a band site that's the admin emails
  * (config.adminEmails); on the demo and on your own machine, everyone.
@@ -36,7 +35,15 @@ export function isAdmin(user: User): boolean {
   return config.adminEmails.includes(user.email.toLowerCase());
 }
 
+/** Anyone, when the list is empty (the demo); otherwise only the emails on it (a band's own site). */
 const allowedBy = (list: string[]) => (email: string) => list.length === 0 || list.includes(email.toLowerCase());
+
+/** A band site's own member list (src/members.ts), on top of ALLOWED_EMAILS. */
+export interface MemberList {
+  isMember(email: string): boolean;
+  /** Saves a request to join; false when too many are already waiting. */
+  askToJoin(user: User): boolean;
+}
 
 const COOKIE = "roadie_session";
 const DAYS = 30;
@@ -81,10 +88,13 @@ const isHttps = (c: Context) => c.req.header("x-forwarded-proto") === "https" ||
 
 export function requireGoogleSignIn(
   app: Hono,
-  opts: { clientId: string | null; production: boolean; appName: () => string; verify?: VerifyToken; allowedEmails?: string[] },
+  opts: { clientId: string | null; production: boolean; appName: () => string; verify?: VerifyToken; allowedEmails?: string[]; members?: MemberList; prompt?: string },
 ) {
-  const { clientId } = opts;
-  const allowed = allowedBy((opts.allowedEmails ?? config.allowedEmails).map((e) => e.toLowerCase()));
+  const { clientId, members } = opts;
+  const fixed = (opts.allowedEmails ?? config.allowedEmails).map((e) => e.toLowerCase());
+  const onFixedList = allowedBy(fixed);
+  // An empty fixed list means anyone (the demo), so the member list only matters when there is one.
+  const allowed = (email: string) => onFixedList(email) || (fixed.length > 0 && !!members?.isMember(email));
   if (!clientId) {
     if (opts.production) app.use("*", async (c) => c.text("Sign-in isn't set up: add GOOGLE_CLIENT_ID to the service.", 503));
     return;
@@ -105,7 +115,13 @@ export function requireGoogleSignIn(
   });
 
   const page = readFileSync(new URL("./login.html", import.meta.url), "utf8");
-  app.get("/login", (c) => c.html(page.replaceAll("{{app}}", escapeHtml(opts.appName())).replaceAll("{{client_id}}", escapeHtml(clientId))));
+  app.get("/login", (c) => c.html(
+      page
+        .replaceAll("{{app}}", escapeHtml(opts.appName()))
+        .replaceAll("{{prompt}}", escapeHtml(opts.prompt ?? "sign in to try the demo"))
+        .replaceAll("{{client_id}}", escapeHtml(clientId)),
+    ),
+  );
 
   app.post("/api/login", async (c) => {
     const body = await c.req.json<{ credential?: unknown }>().catch(() => ({ credential: "" }));
@@ -117,6 +133,10 @@ export function requireGoogleSignIn(
     }
     const { email, name } = user;
     if (!allowed(email)) {
+      if (members?.askToJoin(user)) {
+        console.log(`Asked to join: ${email}`);
+        return c.json({ error: `Thanks, ${name}. You've asked to join as ${email}. Once the band's admin lets you in, sign in again.`, asked: true }, 403);
+      }
       console.log(`Turned away (not on the list): ${email}`);
       return c.json({ error: `This is a private band site, and ${email} isn't on its list. Ask the band to add you.` }, 403);
     }

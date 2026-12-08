@@ -68,3 +68,43 @@ test("a band site lets in only the emails on its list, and remembers each person
   const me = await (await app.request("/api/me", { headers: { cookie: dana.headers.get("set-cookie")!.split(";")[0] } })).json();
   assert.deepEqual(me, { email: "Dana@Example.com", name: "Dana" });
 });
+
+test("a band site lets in approved members and saves everyone else as asking to join", async () => {
+  const { openDb } = await import("../src/db.ts");
+  const { askToJoin, isApprovedMember, approveMember, listMembers, removeMember } = await import("../src/members.ts");
+  const db = openDb(":memory:");
+  const people: Record<string, { email: string; name: string }> = {
+    dana: { email: "dana@example.com", name: "Dana" },
+    sam: { email: "Sam@Example.com", name: "Sam" },
+  };
+  const app = new Hono();
+  requireGoogleSignIn(app, {
+    clientId: "client-123",
+    production: true,
+    appName: () => "Roadie",
+    allowedEmails: ["dana@example.com"],
+    verify: async (t) => people[t],
+    members: { isMember: (e) => isApprovedMember(db, e), askToJoin: (u) => askToJoin(db, u) },
+  });
+  app.get("/", (c) => c.text("in"));
+  const login = (who: string) => app.request("/api/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ credential: who }) });
+
+  const refused = await login("sam");
+  assert.equal(refused.status, 403);
+  assert.equal((await refused.json()).asked, true);
+  assert.deepEqual(listMembers(db).map((m) => [m.email, m.status]), [["sam@example.com", "pending"]]);
+
+  approveMember(db, "sam@example.com");
+  const let_in = await login("sam");
+  assert.equal(let_in.status, 200);
+  const cookie = let_in.headers.get("set-cookie")!.split(";")[0];
+  assert.equal(await (await app.request("/", { headers: { cookie } })).text(), "in");
+
+  // Taking someone off the list signs them out on their next visit.
+  removeMember(db, "sam@example.com");
+  assert.equal((await app.request("/", { headers: { cookie } })).status, 302);
+
+  // A flood of strangers fills the waiting list and stops there.
+  for (let i = 0; i < 60; i++) askToJoin(db, { email: `x${i}@example.com`, name: "X" });
+  assert.equal(listMembers(db).length, 50);
+});
