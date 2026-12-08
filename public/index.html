@@ -38,6 +38,9 @@
       <button class="nav-btn" data-view="library">the songbook</button>
       <button class="nav-btn" data-view="gigs">gigs</button>
       <button class="nav-btn" data-view="drummer">drummer</button>
+      <!-- The Pigeons' extras: shown when This site has them switched on. -->
+      <button class="nav-btn extras-nav" data-view="club" hidden>listening club</button>
+      <button class="nav-btn extras-nav" data-view="practice" hidden>practice</button>
       <button class="nav-btn" data-view="traces">under the hood</button>
     </nav>
 
@@ -142,6 +145,42 @@
             <span class="hint">press M to hide</span>
           </div>
         </section>
+      </section>
+
+      <!-- Listening club: the newest album link is the album of the week, older ones below. -->
+      <section class="view club" id="view-club" hidden>
+        <header class="view-head"><h2>Listening Club</h2><p class="scrawl small">the album of the week, picked by whoever posts next</p></header>
+        <div id="club-week"></div>
+        <form class="club-form" id="club-form" novalidate>
+          <label class="scrawl small" for="club-url">put on a new one</label>
+          <div class="club-row">
+            <input id="club-url" name="url" type="url" inputmode="url" placeholder="paste a Spotify, Apple Music or Bandcamp link" required autocomplete="off">
+            <button class="stamp" type="submit">POST IT</button>
+          </div>
+          <details class="club-more">
+            <summary>add a note, or type the album in yourself</summary>
+            <div class="club-extra">
+              <label>album <input name="title" maxlength="200" autocomplete="off"></label>
+              <label>artist <input name="artist" maxlength="200" autocomplete="off"></label>
+              <label class="wide">why this one <input name="note" maxlength="500" autocomplete="off" placeholder="for Thursday's practice, listen to track 4"></label>
+            </div>
+          </details>
+          <p class="saved" id="club-status" aria-live="polite"></p>
+        </form>
+        <h3 class="site-h">past picks</h3>
+        <ol class="club-history" id="club-history"></ol>
+      </section>
+
+      <!-- Practice poll: propose jam days on the calendar; thumbs up the ones you can make. -->
+      <section class="view practice" id="view-practice" hidden>
+        <header class="view-head"><h2>Practice</h2><p class="scrawl small">tap a day to propose a jam, thumbs up the days you can make</p></header>
+        <div class="cal-head">
+          <button type="button" class="cal-step" id="cal-prev" aria-label="Earlier month">earlier</button>
+          <h3 id="cal-month" aria-live="polite"></h3>
+          <button type="button" class="cal-step" id="cal-next" aria-label="Later month">later</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="cal-day inked" id="cal-day" aria-live="polite"></div>
       </section>
 
       <!-- Under the hood: traces, report card, how it works and site settings share one tab. -->
@@ -430,6 +469,7 @@ npm run eval:compare -- --labels opus55,sonnet55,haiku55</pre>
             <label>band name <input name="band_name" maxlength="60" required autocomplete="off"></label>
             <label>about the band <span class="hint">one line the assistant reads, like "a four-piece soul band that plays weddings"</span><input name="about" maxlength="300" autocomplete="off"></label>
             <label>who plays what <span class="hint">one per line, "Name: instrument"</span><textarea name="members" rows="5" maxlength="1500"></textarea></label>
+            <label class="check"><input type="checkbox" name="extras"> listening club and practice poll pages</label>
             <div class="form-actions"><button class="stamp" type="submit">SAVE</button><span class="saved" id="site-profile-status" aria-live="polite"></span></div>
           </form>
         </div>
@@ -461,5 +501,6 @@ npm run eval:compare -- --labels opus55,sonnet55,haiku55</pre>
   <script src="how.js"></script>
   <script src="psychedelic.js"></script>
   <script src="app.js"></script>
+  <script src="band.js"></script>
 </body>
 </html>

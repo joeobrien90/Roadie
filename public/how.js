@@ -130,6 +130,15 @@
         </tr>`;
       }).join("") +
       `</tbody>`;
+    labelCells();
+  }
+
+  // On phones the tables stack one row per block (styles.css), so each cell carries its column name.
+  function labelCells() {
+    for (const table of document.querySelectorAll("#view-how .how-table")) {
+      const heads = [...table.querySelectorAll("thead th")].map((th) => th.textContent);
+      table.querySelectorAll("tbody tr").forEach((tr) => [...tr.children].forEach((td, i) => (td.dataset.label = heads[i] ?? "")));
+    }
   }
 
   const $ = (sel) => document.querySelector(sel);

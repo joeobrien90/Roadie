@@ -1,90 +1,467 @@
 [
   {
+    "date": "2026-03-14",
+    "venue": "The Dock Brewery",
+    "notes": "First night at The Dock. Small room, loud crowd; American Girl as an opener worked. Bring a smaller amp next time.",
+    "sets": [
+      [
+        "american-girl",
+        "here-comes-your-man",
+        "dead-flowers",
+        "cut-your-hair",
+        "midnight-special",
+        "into-your-arms",
+        "born-on-the-bayou"
+      ],
+      [
+        "chalk-dust-torture",
+        "dreams",
+        "say-it-aint-so",
+        "seether",
+        "will-the-circle-be-unbroken"
+      ]
+    ],
+    "jams": {
+      "born-on-the-bayou": 4,
+      "chalk-dust-torture": 5
+    }
+  },
+  {
+    "date": "2026-04-04",
+    "venue": "The Lantern Room",
+    "notes": "College crowd. The 90s set went over huge; nobody knew the Dead tunes. Lean indie here.",
+    "sets": [
+      [
+        "cut-your-hair",
+        "where-is-my-mind",
+        "gold-soundz",
+        "driver-8",
+        "here-comes-your-man",
+        "carry-the-zero"
+      ],
+      [
+        "last-nite",
+        "float-on",
+        "say-it-aint-so",
+        "seether",
+        "in-the-aeroplane-over-the-sea",
+        "mr-brightside"
+      ]
+    ],
+    "jams": {
+      "carry-the-zero": 5
+    }
+  },
+  {
+    "date": "2026-04-25",
+    "venue": "College Ave Block Party",
+    "notes": "Outdoor, daytime, 45 minutes. Sound guy cut us at 44. Keep festival sets tight.",
+    "sets": [
+      [
+        "american-girl",
+        "float-on",
+        "seven-nation-army",
+        "pigeon-feathers",
+        "dead-flowers",
+        "mr-brightside"
+      ]
+    ],
+    "jams": {
+      "pigeon-feathers": 3
+    }
+  },
+  {
     "date": "2026-05-16",
     "venue": "Blue Note Tavern",
     "notes": "Season opener. Great crowd.",
     "sets": [
-      ["bertha", "tennessee-jed", "friend-of-the-devil", "ramble-on-rose", "midnight-rider", "scarlet-begonias>", "fire-on-the-mountain"],
-      ["shakedown-street", "melissa", "use-me", "eyes-of-the-world>", "franklins-tower", "the-weight"]
+      [
+        "bertha",
+        "tennessee-jed",
+        "friend-of-the-devil",
+        "ramble-on-rose",
+        "midnight-rider",
+        "scarlet-begonias>",
+        "fire-on-the-mountain"
+      ],
+      [
+        "shakedown-street",
+        "melissa",
+        "use-me",
+        "eyes-of-the-world>",
+        "franklins-tower",
+        "the-weight"
+      ]
     ],
-    "jams": { "scarlet-begonias": 6, "eyes-of-the-world": 7 }
+    "jams": {
+      "scarlet-begonias": 6,
+      "eyes-of-the-world": 7
+    }
+  },
+  {
+    "date": "2026-05-30",
+    "venue": "The Lantern Room",
+    "notes": "Second Lantern show. Debuted Pigeon Feathers; Priya's clavinet jam was the highlight.",
+    "sets": [
+      [
+        "here-comes-your-man",
+        "into-your-arms",
+        "the-underdog",
+        "pigeon-feathers",
+        "new-slang",
+        "driver-8>",
+        "cumberland-blues"
+      ],
+      [
+        "down-with-disease>",
+        "dixie-chicken",
+        "where-is-my-mind",
+        "im-the-man-who-loves-you",
+        "one-big-holiday"
+      ]
+    ],
+    "jams": {
+      "pigeon-feathers": 7,
+      "down-with-disease": 11,
+      "one-big-holiday": 6
+    }
   },
   {
     "date": "2026-06-06",
     "venue": "Riverside Brewing Co.",
     "notes": "Small PA, keep volume down.",
     "sets": [
-      ["jack-straw>", "i-know-you-rider", "brown-eyed-women", "cripple-creek", "shady-grove", "sugaree"],
-      ["feel-like-a-stranger", "statesboro-blues", "porch-light-blues", "cissy-strut>", "going-down-the-road", "casey-jones"]
+      [
+        "jack-straw>",
+        "i-know-you-rider",
+        "brown-eyed-women",
+        "cripple-creek",
+        "shady-grove",
+        "sugaree"
+      ],
+      [
+        "feel-like-a-stranger",
+        "statesboro-blues",
+        "porch-light-blues",
+        "cissy-strut>",
+        "going-down-the-road",
+        "casey-jones"
+      ]
     ],
-    "jams": { "sugaree": 5, "feel-like-a-stranger": 6 }
+    "jams": {
+      "sugaree": 5,
+      "feel-like-a-stranger": 6
+    }
   },
   {
     "date": "2026-06-27",
     "venue": "Elm Street Summer Fest",
     "notes": "Festival slot, one 45-minute set.",
     "sets": [
-      ["bertha", "sample-in-a-jar", "scarlet-begonias>", "fire-on-the-mountain", "use-me", "deal"]
+      [
+        "bertha",
+        "sample-in-a-jar",
+        "scarlet-begonias>",
+        "fire-on-the-mountain",
+        "use-me",
+        "deal"
+      ]
     ],
-    "jams": { "scarlet-begonias": 4 }
+    "jams": {
+      "scarlet-begonias": 4
+    }
+  },
+  {
+    "date": "2026-07-04",
+    "venue": "The Dock Brewery",
+    "notes": "Fourth of July. Packed. Whipping Post closer was the best version yet.",
+    "sets": [
+      [
+        "american-girl",
+        "ramblin-man",
+        "midnight-special",
+        "tennessee-jed",
+        "dead-flowers",
+        "john-henry",
+        "chilly-water"
+      ],
+      [
+        "truckin>",
+        "dixie-chicken",
+        "dreams",
+        "will-the-circle-be-unbroken",
+        "whipping-post"
+      ]
+    ],
+    "jams": {
+      "chilly-water": 8,
+      "truckin": 9,
+      "whipping-post": 12
+    }
   },
   {
     "date": "2026-07-18",
     "venue": "Blue Note Tavern",
     "notes": "",
     "sets": [
-      ["feel-like-a-stranger", "ramble-on-rose", "midnight-rider", "brown-eyed-women", "dear-prudence"],
-      ["jack-straw", "sugaree", "cissy-strut", "eyes-of-the-world>", "franklins-tower", "deal"]
+      [
+        "feel-like-a-stranger",
+        "ramble-on-rose",
+        "midnight-rider",
+        "brown-eyed-women",
+        "dear-prudence"
+      ],
+      [
+        "jack-straw",
+        "sugaree",
+        "cissy-strut",
+        "eyes-of-the-world>",
+        "franklins-tower",
+        "deal"
+      ]
     ],
-    "jams": { "dear-prudence": 6, "eyes-of-the-world": 8 }
+    "jams": {
+      "dear-prudence": 6,
+      "eyes-of-the-world": 8
+    }
+  },
+  {
+    "date": "2026-07-25",
+    "venue": "Harvest Hill Music Fest",
+    "notes": "Festival side stage, 60 minutes. Started late; we dropped the encore.",
+    "sets": [
+      [
+        "chalk-dust-torture",
+        "cinnamon-girl",
+        "wade-in-the-water",
+        "last-train-to-elm-street",
+        "born-on-the-bayou",
+        "one-big-holiday"
+      ]
+    ],
+    "jams": {
+      "wade-in-the-water": 6,
+      "born-on-the-bayou": 5
+    }
   },
   {
     "date": "2026-08-08",
     "venue": "The Grange Hall",
     "notes": "Mostly acoustic first set by request.",
     "sets": [
-      ["casey-jones", "peggy-o", "friend-of-the-devil", "shady-grove", "cripple-creek", "melissa", "jessica"],
-      ["shakedown-street", "porch-light-blues", "statesboro-blues", "going-down-the-road", "the-weight"]
+      [
+        "casey-jones",
+        "peggy-o",
+        "friend-of-the-devil",
+        "shady-grove",
+        "cripple-creek",
+        "melissa",
+        "jessica"
+      ],
+      [
+        "shakedown-street",
+        "porch-light-blues",
+        "statesboro-blues",
+        "going-down-the-road",
+        "the-weight"
+      ]
     ],
-    "jams": { "shakedown-street": 7, "porch-light-blues": 4 }
+    "jams": {
+      "shakedown-street": 7,
+      "porch-light-blues": 4
+    }
   },
   {
     "date": "2026-08-29",
     "venue": "Riverside Brewing Co.",
     "notes": "",
     "sets": [
-      ["bertha", "tennessee-jed", "use-me", "sample-in-a-jar", "sugaree"],
-      ["scarlet-begonias>", "fire-on-the-mountain", "dear-prudence", "deal"]
+      [
+        "bertha",
+        "tennessee-jed",
+        "use-me",
+        "sample-in-a-jar",
+        "sugaree"
+      ],
+      [
+        "scarlet-begonias>",
+        "fire-on-the-mountain",
+        "dear-prudence",
+        "deal"
+      ]
     ],
-    "jams": { "scarlet-begonias": 5 }
+    "jams": {
+      "scarlet-begonias": 5
+    }
+  },
+  {
+    "date": "2026-09-05",
+    "venue": "The Lantern Room",
+    "notes": "Lantern's back-to-school night. Seven Nation Army got the whole room singing the riff.",
+    "sets": [
+      [
+        "cut-your-hair",
+        "seven-nation-army",
+        "gold-soundz",
+        "last-nite",
+        "say-it-aint-so",
+        "carry-the-zero"
+      ],
+      [
+        "float-on",
+        "the-underdog",
+        "here-comes-your-man",
+        "mr-brightside",
+        "in-the-aeroplane-over-the-sea"
+      ]
+    ],
+    "jams": {
+      "carry-the-zero": 6
+    }
   },
   {
     "date": "2026-09-19",
     "venue": "Blue Note Tavern",
     "notes": "",
     "sets": [
-      ["shakedown-street", "brown-eyed-women", "peggy-o", "jack-straw>", "i-know-you-rider", "statesboro-blues"],
-      ["eyes-of-the-world>", "franklins-tower", "melissa", "cissy-strut", "casey-jones", "the-weight"]
+      [
+        "shakedown-street",
+        "brown-eyed-women",
+        "peggy-o",
+        "jack-straw>",
+        "i-know-you-rider",
+        "statesboro-blues"
+      ],
+      [
+        "eyes-of-the-world>",
+        "franklins-tower",
+        "melissa",
+        "cissy-strut",
+        "casey-jones",
+        "the-weight"
+      ]
     ],
-    "jams": { "shakedown-street": 6, "eyes-of-the-world": 9 }
+    "jams": {
+      "shakedown-street": 6,
+      "eyes-of-the-world": 9
+    }
+  },
+  {
+    "date": "2026-09-26",
+    "venue": "The Grange Hall",
+    "notes": "Quiet, seated crowd. Debuted Grange Hall Waltz; Marcus got a standing ovation.",
+    "sets": [
+      [
+        "in-the-pines",
+        "wayfaring-stranger",
+        "dead-flowers",
+        "new-slang",
+        "john-henry",
+        "st-james-infirmary"
+      ],
+      [
+        "grange-hall-waltz",
+        "midnight-special",
+        "stagger-lee",
+        "will-the-circle-be-unbroken"
+      ]
+    ]
   },
   {
     "date": "2026-10-10",
     "venue": "Elm Street Fall Fest",
     "notes": "Outdoor stage, cold night.",
     "sets": [
-      ["jessica", "feel-like-a-stranger", "going-down-the-road", "scarlet-begonias>", "fire-on-the-mountain", "deal"]
+      [
+        "jessica",
+        "feel-like-a-stranger",
+        "going-down-the-road",
+        "scarlet-begonias>",
+        "fire-on-the-mountain",
+        "deal"
+      ]
     ],
-    "jams": { "scarlet-begonias": 5 }
+    "jams": {
+      "scarlet-begonias": 5
+    }
   },
   {
     "date": "2026-10-17",
     "venue": "Riverside Brewing Co.",
     "notes": "",
     "sets": [
-      ["casey-jones", "ramble-on-rose", "friend-of-the-devil", "porch-light-blues", "midnight-rider", "jessica"],
-      ["shakedown-street", "sugaree", "use-me", "i-know-you-rider", "the-weight"]
+      [
+        "casey-jones",
+        "ramble-on-rose",
+        "friend-of-the-devil",
+        "porch-light-blues",
+        "midnight-rider",
+        "jessica"
+      ],
+      [
+        "shakedown-street",
+        "sugaree",
+        "use-me",
+        "i-know-you-rider",
+        "the-weight"
+      ]
     ],
-    "jams": { "shakedown-street": 8 }
+    "jams": {
+      "shakedown-street": 8
+    }
+  },
+  {
+    "date": "2026-10-24",
+    "venue": "The Dock Brewery",
+    "notes": "Big night. Down with Disease jam went 13 minutes. Dixie Chicken > Chilly Water segue was new and worked.",
+    "sets": [
+      [
+        "american-girl",
+        "dixie-chicken>",
+        "chilly-water",
+        "cinnamon-girl",
+        "house-of-the-rising-sun",
+        "pigeon-feathers"
+      ],
+      [
+        "down-with-disease>",
+        "truckin",
+        "dreams",
+        "stagger-lee",
+        "whipping-post"
+      ]
+    ],
+    "jams": {
+      "chilly-water": 7,
+      "pigeon-feathers": 6,
+      "down-with-disease": 13,
+      "truckin": 8,
+      "whipping-post": 11
+    }
+  },
+  {
+    "date": "2026-10-31",
+    "venue": "The Lantern Room",
+    "notes": "Halloween. Costumes as the Pixies. House of the Rising Sun and Where Is My Mind back to back was spooky in the best way.",
+    "sets": [
+      [
+        "where-is-my-mind",
+        "house-of-the-rising-sun",
+        "seether",
+        "say-it-aint-so",
+        "gold-soundz",
+        "last-train-to-elm-street"
+      ],
+      [
+        "seven-nation-army",
+        "float-on",
+        "last-nite",
+        "mr-brightside",
+        "one-big-holiday"
+      ]
+    ],
+    "jams": {
+      "one-big-holiday": 5
+    }
   }
 ]

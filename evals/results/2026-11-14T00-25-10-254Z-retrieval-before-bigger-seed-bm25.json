@@ -1,0 +1,86 @@
+{
+  "suite": "retrieval",
+  "label": "before-bigger-seed-bm25",
+  "started_at": "2026-11-14T00:25:10.254Z",
+  "prompt_version": "agent-v2.1",
+  "models": {
+    "agent": "claude-haiku-5-5",
+    "planner": "claude-opus-5-5",
+    "guard": "claude-opus-5-5",
+    "judge": "claude-opus-5-5",
+    "lookup": "claude-opus-5-5"
+  },
+  "summary": {
+    "retriever": "bm25",
+    "n": 36,
+    "hit_at_1": 0.8611111111111112,
+    "hit_at_3": 0.8611111111111112,
+    "mrr": 0.8680555555555556,
+    "section_at_1": 0.7222222222222222,
+    "paraphrase_hit_at_3": 0.375
+  },
+  "by_tag": {
+    "all": {
+      "n": 36,
+      "hit_at_1": 0.8611111111111112,
+      "hit_at_3": 0.8611111111111112
+    },
+    "keyword": {
+      "n": 28,
+      "hit_at_1": 1,
+      "hit_at_3": 1
+    },
+    "paraphrase": {
+      "n": 8,
+      "hit_at_1": 0.375,
+      "hit_at_3": 0.375
+    }
+  },
+  "misses": [
+    {
+      "id": "r29",
+      "query": "the tune where every member of the group gets a turn at the mic",
+      "expected": "the-weight",
+      "got": [
+        "cripple-creek",
+        "eyes-of-the-world",
+        "cissy-strut"
+      ]
+    },
+    {
+      "id": "r30",
+      "query": "which number features ragtime-style keyboard",
+      "expected": "ramble-on-rose",
+      "got": [
+        "shady-grove",
+        "cripple-creek"
+      ]
+    },
+    {
+      "id": "r32",
+      "query": "the composition our bassist penned",
+      "expected": "porch-light-blues",
+      "got": []
+    },
+    {
+      "id": "r33",
+      "query": "which song has the percussionist alone before the groove kicks in",
+      "expected": "shakedown-street",
+      "got": [
+        "statesboro-blues",
+        "brown-eyed-women",
+        "jack-straw"
+      ]
+    },
+    {
+      "id": "r34",
+      "query": "what happens to the tempo at the finish of the locomotive song",
+      "expected": "casey-jones",
+      "got": [
+        "brown-eyed-women",
+        "going-down-the-road",
+        "statesboro-blues"
+      ]
+    }
+  ]
+}

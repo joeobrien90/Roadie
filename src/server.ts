@@ -10,7 +10,7 @@ import { openDb, allSongs, getSongById, playsForSong, recentShows, type DB } fro
 import { dbPathFor, DEMO_PROFILE, listSites, readProfile, rememberDbPath, samePath, saveProfile, SiteProfileSchema, startupDbPath, type SiteProfile } from "./site.ts";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { getCookie, setCookie } from "hono/cookie";
-import { backfillFromSeed, seedDatabase, seededMemoryDb } from "./seed.ts";
+import { addDemoClubAndPoll, addDemoGig, backfillFromSeed, seedDatabase, seededMemoryDb } from "./seed.ts";
 import { config, hasCredentials, PRICING, WEB_SEARCH_USD } from "./config.ts";
 import { AnthropicLLM } from "./llm.ts";
 import { newSession, runAgent, type Session } from "./agent/orchestrator.ts";
@@ -27,32 +27,42 @@ import { deleteSetlist, insertSetlist, listGigs, markSetlistPlayed, updateSetlis
 import { jamSheet, songSheet } from "./jam.ts";
 import * as spotify from "./spotify.ts";
 import { overBudget } from "./budget.ts";
-import { requireGoogleSignIn } from "./access.ts";
+import { requireGoogleSignIn, userOf } from "./access.ts";
+import { listAlbums, postAlbum } from "./club.ts";
+import { listPoll, proposeDate, voteFor } from "./practice.ts";
 
 const sessions = new Map<string, Session>();
 
-// Two sites can be open at once:
-// - yours: a database file, switchable on Under the Hood > This site;
-// - the demo: the seeded demo band in memory, rebuilt every few hours or from
-//   its Reset button, so a visitor always meets a clean copy.
-// The live site (ROADIE_PUBLIC_DEMO=1) only ever serves the demo, so nothing of
-// yours is on it. Locally you see yours, with a switch to view the demo as a
-// visitor would. Routes read `db` as they run, which points at the site this
-// request is viewing.
+// Which databases are open depends on the mode (config.mode, README "Three modes"):
+// - demo (roadie.cloud.run): only the demo band, in memory, rebuilt every few
+//   hours or from its Reset button, so a visitor always meets a clean copy.
+//   Nothing of anyone's is on it.
+// - band (the Pigeons' own site): one database file and nothing else. No demo,
+//   no switching. On Cloud Run, Litestream keeps it in a Cloud Storage bucket.
+// - local (your machine): your database files, switchable on Under the Hood >
+//   This site, plus the demo, which a switch shows you as a visitor would see it.
+// Routes read `db` as they run, which points at the site this request is viewing.
 type View = "mine" | "demo";
-let dbPath = startupDbPath();
-let mine: DB | null = config.publicDemo ? null : openSite(dbPath);
-let demo = { db: seededMemoryDb(), builtAt: Date.now() };
+let dbPath = config.mode === "band" ? config.bandDbPath : startupDbPath();
+let mine: DB | null = config.mode === "demo" ? null : config.mode === "band" ? openBandSite(dbPath) : openSite(dbPath);
+let demo: { db: DB; builtAt: number } | null = config.mode === "band" ? null : { db: buildDemo(), builtAt: Date.now() };
 const viewingNow = new AsyncLocalStorage<View>();
-const viewing = (): View => viewingNow.getStore() ?? (config.publicDemo ? "demo" : "mine");
+const viewing = (): View => viewingNow.getStore() ?? (config.mode === "demo" ? "demo" : "mine");
 
+/** The seeded demo band plus an upcoming gig (so jam mode is there to try) and a listening club and practice poll in use. */
+function buildDemo(): DB {
+  const fresh = seededMemoryDb();
+  addDemoGig(fresh);
+  addDemoClubAndPoll(fresh);
+  return fresh;
+}
 function demoDb(): DB {
-  if (Date.now() - demo.builtAt > config.demoResetHours * 3_600_000) resetDemo();
-  return demo.db;
+  if (!demo || Date.now() - demo.builtAt > config.demoResetHours * 3_600_000) resetDemo();
+  return demo!.db;
 }
 function resetDemo() {
   // The old copy isn't closed: a chat still running on it finishes, then it's dropped.
-  demo = { db: seededMemoryDb(), builtAt: Date.now() };
+  demo = { db: buildDemo(), builtAt: Date.now() };
   for (const key of sessions.keys()) if (key.startsWith("demo:")) sessions.delete(key);
   console.log("Demo rebuilt from the seed.");
 }
@@ -79,6 +89,21 @@ function openSite(path: string, start?: { seed: boolean; profile?: SiteProfile }
   return opened;
 }
 
+/**
+ * Band mode: the band's one database. The first start makes it empty (no demo
+ * songs), named for BAND_NAME, with the listening club and practice poll on;
+ * songs come in through the songbook's import.
+ */
+function openBandSite(path: string): DB {
+  const firstRun = !existsSync(path);
+  const opened = openDb(path);
+  if (firstRun) {
+    saveProfile(opened, { app_name: "Roadie", tagline: `a ${config.bandName} assistant`, band_name: config.bandName, about: "", members: "", extras: "on" });
+    console.log(`New band database ${path} for ${config.bandName}: empty, ready for an import.`);
+  }
+  return opened;
+}
+
 function switchSite(path: string, start?: { seed: boolean; profile?: SiteProfile }) {
   if (samePath(path, dbPath)) return;
   const next = openSite(path, start);
@@ -95,7 +120,13 @@ const app = new Hono();
 requireGoogleSignIn(app, { clientId: config.googleClientId, production: process.env.NODE_ENV === "production", appName: () => readProfile(db).app_name });
 
 const VIEW_COOKIE = "roadie_view";
-app.use("*", (c, next) => viewingNow.run(config.publicDemo || getCookie(c, VIEW_COOKIE) === "demo" ? "demo" : "mine", next));
+app.use("*", (c, next) =>
+  viewingNow.run(config.mode === "demo" ? "demo" : config.mode === "band" ? "mine" : getCookie(c, VIEW_COOKIE) === "demo" ? "demo" : "mine", next),
+);
+// The demo points anyone looking for the band's own site there.
+if (config.mode === "demo" && config.bandUrl) app.get("/:band{[Pp]igeons}", (c) => c.redirect(config.bandUrl!));
+// Who's signed in, for the listening club and practice poll.
+app.get("/api/me", (c) => c.json({ ...userOf(c), mode: config.mode }));
 
 app.get("/api/status", (c) =>
   c.json({ llm_configured: Boolean(llm), models: config.models, retriever: config.retriever, prompt_version: PROMPT_VERSION }),
@@ -109,16 +140,25 @@ const siteState = () =>
         open: "the demo (in memory)",
         profile: readProfile(db),
         sites: [],
-        demo: { built_at: new Date(demo.builtAt).toISOString(), resets_every_hours: config.demoResetHours, public: config.publicDemo },
+        demo: { built_at: new Date(demoBuiltAt()).toISOString(), resets_every_hours: config.demoResetHours, public: config.mode === "demo" },
+        mode: config.mode,
       }
-    : { view: "mine", open: dbPath, profile: readProfile(db), sites: listSites({ path: dbPath, db: mine! }), demo: null };
+    : { view: "mine", open: dbPath, profile: readProfile(db), sites: config.mode === "band" ? [] : listSites({ path: dbPath, db: mine! }), demo: null, mode: config.mode };
+const demoBuiltAt = () => {
+  demoDb();
+  return demo!.builtAt;
+};
 app.get("/api/site", (c) => c.json(siteState()));
 
 // The demo's name, lineup and database stay put; visitors can reset it instead.
 const DEMO_LOCKED = "The demo band can't be renamed or swapped for another database. Reset it to start fresh.";
 app.use("/api/site", async (c, next) => (c.req.method !== "GET" && viewing() === "demo" ? c.json({ error: DEMO_LOCKED }, 403) : next()));
-app.use("/api/site/*", async (c, next) => (viewing() === "demo" ? c.json({ error: DEMO_LOCKED }, 403) : next()));
-app.use("/api/sites", async (c, next) => (viewing() === "demo" ? c.json({ error: DEMO_LOCKED }, 403) : next()));
+// Opening or making another database: only locally. A band site has exactly one.
+const ONE_DB = "This band's site has one database. Rename it here; there's nothing to switch to.";
+const switchLock = async (c: Context, next: () => Promise<void>) =>
+  viewing() === "demo" ? c.json({ error: DEMO_LOCKED }, 403) : config.mode === "band" ? c.json({ error: ONE_DB }, 403) : next();
+app.use("/api/site/*", switchLock);
+app.use("/api/sites", switchLock);
 
 app.post("/api/demo/reset", (c) => {
   if (viewing() !== "demo") return c.json({ error: "Switch to the demo first." }, 400);
@@ -127,7 +167,7 @@ app.post("/api/demo/reset", (c) => {
 });
 // Locally: look at the demo as a visitor would, and back. The live site is always the demo.
 app.post("/api/view", async (c) => {
-  if (config.publicDemo) return c.json({ error: "This site only shows the demo." }, 403);
+  if (config.mode !== "local") return c.json({ error: "Only on your own machine." }, 403);
   const view: View = (await c.req.json<{ view?: string }>().catch(() => ({ view: "" }))).view === "demo" ? "demo" : "mine";
   setCookie(c, VIEW_COOKIE, view, { path: "/", sameSite: "Lax", httpOnly: true });
   return viewingNow.run(view, () => c.json(siteState()));
@@ -159,6 +199,38 @@ app.post("/api/sites", async (c) => {
     return c.json({ error: errorMessage(err) }, 400);
   }
 });
+
+// ---------- listening club and practice poll ----------
+// Only on sites that switch them on (This site > "listening club and practice
+// poll"): the Pigeons' demo and band site. Posts and votes go under whoever's
+// signed in, and live in the site's own database, so the demo's reset clears them
+// and the band's stay put.
+const extrasOn = () => readProfile(db).extras === "on";
+const extrasGate = async (c: Context, next: () => Promise<void>) =>
+  extrasOn() ? next() : c.json({ error: "The listening club and practice poll aren't switched on for this site." }, 404);
+app.use("/api/club", extrasGate);
+app.use("/api/practice", extrasGate);
+app.use("/api/practice/*", extrasGate);
+app.get("/api/club", (c) => c.json(listAlbums(db)));
+app.post("/api/club", async (c) => {
+  try {
+    await postAlbum(db, userOf(c), await c.req.json());
+    return c.json(listAlbums(db));
+  } catch (err) {
+    return c.json({ error: errorMessage(err) }, 400);
+  }
+});
+app.get("/api/practice", (c) => c.json(listPoll(db, userOf(c))));
+const pollAction = (act: typeof proposeDate) => (c: Context) => {
+  try {
+    act(db, userOf(c), c.req.param("date") ?? "");
+    return c.json(listPoll(db, userOf(c)));
+  } catch (err) {
+    return c.json({ error: errorMessage(err) }, 400);
+  }
+};
+app.post("/api/practice/:date/propose", pollAction(proposeDate));
+app.post("/api/practice/:date/vote", pollAction(voteFor));
 
 // What the agent is doing right now in each session, polled by the chat while it waits.
 const progress = new Map<string, { type: string; name: string }>();

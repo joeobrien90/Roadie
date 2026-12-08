@@ -18,6 +18,8 @@ export const SiteProfileSchema = z.object({
   about: z.string().trim().max(300),
   /** One member per line, "Name: what they play". */
   members: z.string().trim().max(1500),
+  /** The listening club and practice poll pages: on for the Pigeons (demo and band site), off for other bands unless switched on. */
+  extras: z.enum(["on", "off"]).default("off"),
 });
 export type SiteProfile = z.infer<typeof SiteProfileSchema>;
 
@@ -26,7 +28,7 @@ export const DEMO_PROFILE: SiteProfile = {
   app_name: "Roadie",
   tagline: "a Little City Pigeons assistant",
   band_name: "Little City Pigeons",
-  about: "a five-piece cover band that plays jam-band music in bars, breweries and small festivals",
+  about: "a five-piece cover band that plays jam-band staples, classic rock, 90s college rock and 2000s indie, plus traditional tunes and its own songs, in bars, breweries and small festivals",
   members: [
     "Dana: rhythm and acoustic guitar, vocals",
     "Sam: lead guitar, mandolin, vocals",
@@ -34,6 +36,7 @@ export const DEMO_PROFILE: SiteProfile = {
     "Marcus: bass, vocals",
     "Theo: drums",
   ].join("\n"),
+  extras: "on",
 };
 
 export function readProfile(db: DB): SiteProfile {

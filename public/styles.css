@@ -425,6 +425,12 @@ table.songs td { padding: 0.45rem 0.5rem; border-bottom: 1px dashed var(--ink-so
 table.songs td strong { background: none; font-family: var(--type); font-size: 1rem; }
 table.songs small { color: var(--ink-soft); }
 table.songs tr[data-id] { cursor: pointer; }
+/* The songbook fits its column instead of scrolling sideways: as the space narrows,
+   the least-needed columns step out (everything is still on the song's card). */
+.library-grid .table-wrap { container-type: inline-size; }
+@container (max-width: 640px) { table.songs :is(.c-min, .c-sings) { display: none; } }
+@container (max-width: 470px) { table.songs :is(.c-genre, .c-ours) { display: none; } }
+@container (max-width: 330px) { table.songs .c-bpm { display: none; } }
 table.songs tr[data-id]:hover td, table.songs tr.selected td { background: repeating-linear-gradient(-45deg, var(--ink-faint) 0 1.5px, transparent 1.5px 6px); }
 .pill { font-family: var(--hand); font-size: 1.45rem; line-height: 1; }
 .pill.learning, .pill.shelved { text-decoration: underline wavy; text-decoration-thickness: 1px; text-underline-offset: 2px; }
@@ -639,7 +645,16 @@ table.songs tr[data-id]:hover td, table.songs tr.selected td { background: repea
 .how-dl code, .how-sec p code, .walk code { font-family: var(--mono); font-size: 0.86em; }
 .how-qa dt { font-family: var(--display); font-size: 1.15rem; margin-top: 1.1rem; }
 .how-qa dd { margin: 0.3rem 0 0; line-height: 1.5; }
-.how-cmd { font-family: var(--mono); font-size: 0.85rem; line-height: 1.6; padding: 0.7rem 1rem; background: var(--card-deep); border-left: 3px solid var(--ink); overflow-x: auto; white-space: pre; }
+.how-cmd { font-family: var(--mono); font-size: 0.85rem; line-height: 1.6; padding: 0.7rem 1rem; background: var(--card-deep); border-left: 3px solid var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Phones: each table row becomes a block, its cells labeled with their column names (how.js). */
+@media (max-width: 640px) {
+  .how-table thead { display: none; }
+  .how-table, .how-table tbody, .how-table tr, .how-table td { display: block; width: 100%; }
+  .how-table tr { padding: 0.6rem 0 0.7rem; border-bottom: 1px dashed var(--ink-faint); }
+  .how-table td { border: 0; padding: 0.15rem 0; }
+  .how-table td[data-label]:not([data-label=""])::before { content: attr(data-label); display: block; font-family: var(--slab); font-size: 0.7rem; letter-spacing: 0.06em; color: var(--ink-soft); }
+  .how-table code { white-space: normal; overflow-wrap: anywhere; }
+}
 
 @media (max-width: 760px) {
   .how-dl { grid-template-columns: 1fr; gap: 0.15rem; }
@@ -892,4 +907,76 @@ html.psyche body::after { will-change: transform, opacity; animation: mottle-swe
 @keyframes mottle-swell {
   from { scale: 1.05; rotate: 0deg; opacity: 0.3; }
   to { scale: 2.1; rotate: -6deg; opacity: 0.8; }
+}
+
+/* ---------- listening club ---------- */
+/* The album of the week, blown up: the cover large and tilted, and the same art
+   blurred huge behind the whole block. */
+.club-hero { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(1.2rem, 3vw, 2.4rem); align-items: end; padding: clamp(1rem, 3vw, 2.4rem); margin-bottom: 2rem; }
+.club-blur { position: absolute; inset: -15%; z-index: -1; background: center / cover no-repeat; filter: blur(46px) saturate(1.5); opacity: 0.8; }
+.club-cover { display: block; aspect-ratio: 1; transform: rotate(-1.5deg); box-shadow: 0 18px 50px rgb(0 0 0 / 0.35); }
+.club-cover img, .club-thumb img, .made-cover { width: 100%; height: 100%; object-fit: cover; display: block; }
+.made-cover { display: grid; place-items: center; padding: 10%; background: conic-gradient(from var(--tilt), var(--a), var(--b), var(--a)); color: #1d1b14; font-family: var(--display); font-size: clamp(1.6rem, 5vw, 3.4rem); line-height: 0.95; text-align: center; text-transform: uppercase; overflow: hidden; }
+.club-meta { background: color-mix(in srgb, var(--card) 78%, transparent); padding: 1rem 1.2rem 1.3rem; }
+.club-meta .scrawl { margin: 0; }
+.club-meta h3 { font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 5.5vw, 4rem); line-height: 0.95; margin: 0.2rem 0 0.4rem; overflow-wrap: break-word; }
+.club-meta h3.long { font-size: clamp(1.6rem, 3.4vw, 2.7rem); line-height: 1; }
+.club-artist { font-family: var(--slab); font-size: 1.3rem; margin: 0 0 0.8rem; }
+.club-note { font-family: var(--hand); font-size: 1.6rem; line-height: 1.1; margin: 0 0 0.8rem; }
+.club-by { font-family: var(--mono); font-size: 0.8rem; color: var(--ink-soft); }
+.club-meta .club-by { display: block; margin-bottom: 1rem; }
+.club-empty { margin: 0 0 1.6rem; }
+.club-form { margin: 0 0 2.2rem; max-width: 44rem; }
+.club-row { display: flex; flex-wrap: wrap; gap: 0.8rem 1.4rem; align-items: center; }
+.club-row input, .club-extra input { flex: 1 1 16rem; min-width: 0; font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 2px solid var(--ink); padding: 0.35rem 0.1rem; }
+.club-row input:focus, .club-extra input:focus { outline: none; border-bottom-style: dashed; }
+.club-more { margin-top: 0.8rem; font-family: var(--hand); font-size: 1.3rem; }
+.club-extra { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.6rem 1.2rem; margin-top: 0.4rem; font-family: var(--type); font-size: 1rem; }
+.club-extra label { display: grid; gap: 0.2rem; }
+.club-extra .wide { grid-column: 1 / -1; }
+.club-history { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 1.2rem 1.6rem; }
+.club-history li { display: flex; gap: 0.8rem; align-items: flex-start; min-width: 0; }
+.club-thumb { flex: none; width: 4.6rem; aspect-ratio: 1; display: block; }
+.club-thumb .made-cover { font-size: 0.65rem; padding: 6%; }
+@media (max-width: 720px) { .club-hero { grid-template-columns: 1fr; } }
+
+/* ---------- practice poll ---------- */
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.8rem; }
+.cal-head h3 { font-family: var(--display); font-weight: 400; font-size: clamp(1.6rem, 4.5vw, 2.6rem); margin: 0; }
+.cal-step { font-family: var(--hand); font-size: 1.5rem; text-decoration: underline wavy; text-underline-offset: 0.2em; }
+.cal-step:disabled { opacity: 0.3; cursor: default; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-dow { font-family: var(--slab); font-size: 0.75rem; letter-spacing: 0.08em; text-align: center; padding-bottom: 0.3rem; }
+.cal-cell { position: relative; isolation: isolate; overflow: hidden; min-height: 4.6rem; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 0.35rem 0.45rem; border: 1.5px solid var(--ink-faint); background: none; color: var(--ink); font-family: var(--mono); text-align: left; text-decoration: none; cursor: pointer; }
+.cal-cell:hover { border-color: var(--ink); }
+.cal-cell.other { opacity: 0.45; }
+.cal-cell.past { opacity: 0.35; }
+.cal-cell.today .cal-num { background: var(--circle) center / 100% 100% no-repeat; padding: 0 0.35rem; }
+.cal-cell.proposed { border-color: var(--ink); }
+.cal-cell.mine .cal-count { font-weight: 700; }
+.cal-cell.picked { outline: 3px solid var(--ink); outline-offset: -4px; }
+.cal-num { font-size: 1rem; }
+.cal-count { font-size: 0.85rem; white-space: nowrap; }
+/* Heat: the day to beat gets a slowly turning swirl, stronger the more people are in. */
+@property --cal-spin { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.cal-cell.hot { border-color: transparent; font-weight: 700; }
+.cal-cell.hot::before {
+  content: "";
+  position: absolute;
+  inset: -35%;
+  z-index: -1;
+  background: conic-gradient(from var(--cal-spin), #ff4fa3, #ffc93c, #22c7c0, #8b5cf6, #ff4fa3);
+  filter: blur(9px);
+  opacity: calc(0.35 + 0.65 * var(--heat, 0.5));
+  animation: cal-spin 7s linear infinite;
+}
+@keyframes cal-spin { to { --cal-spin: 360deg; } }
+.cal-day { margin-top: 1.4rem; max-width: 36rem; }
+.cal-day h3 { margin: 0 0 0.4rem; font-family: var(--slab); font-weight: 400; }
+.cal-day p { margin: 0 0 0.8rem; }
+@media (max-width: 560px) {
+  .cal-grid { gap: 2px; }
+  .cal-cell { min-height: 3.4rem; padding: 0.2rem 0.25rem; }
+  .cal-dow { font-size: 0.6rem; letter-spacing: 0; }
+  .cal-count { font-size: 0.66rem; }
 }

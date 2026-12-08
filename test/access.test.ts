@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Hono } from "hono";
-import { requireGoogleSignIn, type VerifyToken } from "../src/access.ts";
+import { requireGoogleSignIn, userOf, type VerifyToken } from "../src/access.ts";
 
 // Stands in for Google: "good-token" belongs to a verified account, anything else fails.
 const fakeGoogle: VerifyToken = async (credential) => {
   if (credential !== "good-token") throw new Error("bad token");
-  return "fan@example.com";
+  return { email: "fan@example.com", name: "Fan" };
 };
 
 function gatedApp(opts: { clientId?: string | null; production?: boolean } = {}) {
@@ -53,4 +53,18 @@ test("a token Google accepts sets a cookie that opens everything; a bad one or a
 test("without a client ID: open locally, locked in production", async () => {
   assert.equal(await (await gatedApp({ clientId: null, production: false }).request("/")).text(), "home");
   assert.equal((await gatedApp({ clientId: null, production: true }).request("/")).status, 503);
+});
+
+test("a band site lets in only the emails on its list, and remembers each person's name", async () => {
+  const app = new Hono();
+  const people: Record<string, { email: string; name: string }> = { "dana-token": { email: "Dana@Example.com", name: "Dana" }, "stranger-token": { email: "who@example.com", name: "Who" } };
+  requireGoogleSignIn(app, { clientId: "client-123", production: true, appName: () => "Roadie", allowedEmails: ["dana@example.com"], verify: async (t) => people[t] });
+  app.get("/api/me", (c) => c.json(userOf(c)));
+  const stranger = await login(app, "stranger-token");
+  assert.equal(stranger.status, 403);
+  assert.match((await stranger.json()).error, /isn't on its list/);
+  const dana = await login(app, "dana-token");
+  assert.equal(dana.status, 200, "emails match whatever their case");
+  const me = await (await app.request("/api/me", { headers: { cookie: dana.headers.get("set-cookie")!.split(";")[0] } })).json();
+  assert.deepEqual(me, { email: "Dana@Example.com", name: "Dana" });
 });

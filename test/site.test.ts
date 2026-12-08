@@ -15,7 +15,7 @@ test("a database with no profile is the demo band, and the demo prompt opens the
   const prompt = systemPrompt(readProfile(db));
   assert.ok(
     prompt.startsWith(
-      "You are Roadie, the AI band assistant for Little City Pigeons, a five-piece cover band that plays jam-band music in bars, breweries and small festivals.\n\nThe band:\n- Dana: rhythm and acoustic guitar, vocals\n",
+      "You are Roadie, the AI band assistant for Little City Pigeons, a five-piece cover band that plays jam-band staples, classic rock, 90s college rock and 2000s indie, plus traditional tunes and its own songs, in bars, breweries and small festivals.\n\nThe band:\n- Dana: rhythm and acoustic guitar, vocals\n",
     ),
   );
   assert.match(prompt, /- Theo: drums\n\nWhat you do:/);

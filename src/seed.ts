@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { openDb, type DB } from "./db.ts";
 import { ingestChart, parseChart } from "./ingest.ts";
 import { config } from "./config.ts";
+import { insertSetlist } from "./gigs.ts";
+import { proposeDate, voteFor } from "./practice.ts";
 
 interface SeedShow {
   date: string;
@@ -59,6 +61,72 @@ export function backfillFromSeed(db: DB, seedDir = config.seedDir): number {
     updated += Number(info.changes);
   }
   return updated;
+}
+
+/**
+ * The visitor demo's one upcoming gig, so Gigs > "Coming up" has something on it
+ * and its JAM MODE button is there to try. Dated the next Friday at least two
+ * days out, so it's always ahead. Only the demo gets it: tests and evals start
+ * with no upcoming gigs.
+ */
+export function addDemoGig(db: DB, today = new Date()): number {
+  const day = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + 2));
+  day.setUTCDate(day.getUTCDate() + ((5 - day.getUTCDay() + 7) % 7));
+  const set = (ids: string[]) => ({ songs: ids.map((id) => ({ song_id: id.replace(/>$/, ""), segue_into_next: id.endsWith(">") })) });
+  return insertSetlist(db, {
+    name: "Friday at The Dock",
+    venue: "The Dock Brewery",
+    gig_date: day.toISOString().slice(0, 10),
+    setlist: {
+      sets: [
+        set(["jack-straw", "brown-eyed-women", "sugaree", "deal", "shady-grove", "scarlet-begonias>", "fire-on-the-mountain"]),
+        set(["feel-like-a-stranger", "cissy-strut", "peggy-o", "dear-prudence", "eyes-of-the-world>", "going-down-the-road", "casey-jones"]),
+      ],
+      rationale: "Open bright, jam into set break with Scarlet > Fire, and close on a singalong.",
+    },
+  });
+}
+
+/**
+ * The demo's listening club and practice poll, so both pages have something on
+ * them: five weeks of album picks, and jam days ahead with the band's thumbs up.
+ * The 6th and 8th are both busy and two days apart, so only the 6th glows; the
+ * 17th glows on its own. Dates are counted from today, so they're always ahead.
+ */
+export function addDemoClubAndPoll(db: DB, today = new Date()): void {
+  const day = (offset: number) => {
+    const d = new Date(today);
+    d.setDate(d.getDate() + offset);
+    return d;
+  };
+  const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const band = ["Dana", "Sam", "Priya", "Marcus", "Theo"].map((name) => ({ name, email: `${name.toLowerCase()}@pigeons.demo` }));
+  const [dana, sam, priya, marcus, theo] = band;
+  const search = (q: string) => `https://open.spotify.com/search/${encodeURIComponent(q)}`;
+  const picks: [typeof dana, number, string, string, string][] = [
+    [theo, -29, "Waiting for Columbus", "Little Feat", "Listen to the groove on Dixie Chicken before we try it slower."],
+    [marcus, -22, "It Still Moves", "My Morning Jacket", "One Big Holiday is the encore. Learn the riff."],
+    [dana, -15, "Workingman's Dead", "Grateful Dead", "Cumberland Blues harmonies: who takes the high part?"],
+    [priya, -8, "Doolittle", "Pixies", "Where Is My Mind and Here Comes Your Man for the Lantern Room."],
+    [sam, -1, "Crooked Rain, Crooked Rain", "Pavement", "That Cut Your Hair guitar tone. Also Range Life, we're still learning it."],
+  ];
+  const post = db.prepare(
+    "INSERT INTO album_posts (url, title, artist, image_url, source, note, posted_by_email, posted_by_name, posted_at) VALUES (?, ?, ?, NULL, 'Spotify', ?, ?, ?, ?)",
+  );
+  for (const [who, offset, title, artist, note] of picks) post.run(search(`${title} ${artist}`), title, artist, note, who.email, who.name, day(offset).toISOString());
+
+  const days: [number, typeof band][] = [
+    [6, [sam, dana, priya, marcus, theo]],
+    [8, [dana, priya, marcus, theo]],
+    [13, [marcus, theo]],
+    [17, [priya, sam, dana, theo]],
+    [24, [theo]],
+  ];
+  for (const [offset, people] of days) {
+    const [proposer, ...rest] = people;
+    proposeDate(db, proposer, isoDay(day(offset)), today);
+    for (const who of rest) voteFor(db, who, isoDay(day(offset)), today);
+  }
 }
 
 /** A fresh, fully seeded in-memory database. Tests and evals use one per case for isolation. */

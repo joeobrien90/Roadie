@@ -1,0 +1,131 @@
+{
+  "suite": "retrieval",
+  "label": "bigger-seed-hybrid",
+  "started_at": "2026-11-14T00:30:24.552Z",
+  "prompt_version": "agent-v2.1",
+  "models": {
+    "agent": "claude-haiku-5-5",
+    "planner": "claude-opus-5-5",
+    "guard": "claude-opus-5-5",
+    "judge": "claude-opus-5-5",
+    "lookup": "claude-opus-5-5"
+  },
+  "summary": {
+    "retriever": "hybrid",
+    "n": 36,
+    "hit_at_1": 0.75,
+    "hit_at_3": 0.8333333333333334,
+    "mrr": 0.7995370370370369,
+    "section_at_1": 0.6388888888888888,
+    "paraphrase_hit_at_3": 0.375
+  },
+  "by_tag": {
+    "all": {
+      "n": 36,
+      "hit_at_1": 0.75,
+      "hit_at_3": 0.8333333333333334
+    },
+    "keyword": {
+      "n": 28,
+      "hit_at_1": 0.8928571428571429,
+      "hit_at_3": 0.9642857142857143
+    },
+    "paraphrase": {
+      "n": 8,
+      "hit_at_1": 0.25,
+      "hit_at_3": 0.375
+    }
+  },
+  "misses": [
+    {
+      "id": "r09",
+      "query": "Who has a bass solo in the middle jam?",
+      "expected": "eyes-of-the-world",
+      "got": [
+        "cissy-strut",
+        "whipping-post",
+        "seven-nation-army"
+      ]
+    },
+    {
+      "id": "r24",
+      "query": "Which song is Marcus's favorite to play?",
+      "expected": "ramble-on-rose",
+      "got": [
+        "float-on",
+        "ramble-on-rose",
+        "whipping-post"
+      ]
+    },
+    {
+      "id": "r28",
+      "query": "which song should we skip a verse on if we're running long",
+      "expected": "friend-of-the-devil",
+      "got": [
+        "casey-jones",
+        "down-with-disease",
+        "friend-of-the-devil"
+      ]
+    },
+    {
+      "id": "r29",
+      "query": "the tune where every member of the group gets a turn at the mic",
+      "expected": "the-weight",
+      "got": [
+        "midnight-special",
+        "cripple-creek",
+        "say-it-aint-so"
+      ]
+    },
+    {
+      "id": "r30",
+      "query": "which number features ragtime-style keyboard",
+      "expected": "ramble-on-rose",
+      "got": [
+        "john-henry",
+        "midnight-special",
+        "shady-grove"
+      ]
+    },
+    {
+      "id": "r31",
+      "query": "a gentle number to calm the crowd",
+      "expected": "melissa",
+      "got": [
+        "new-slang",
+        "midnight-special",
+        "chilly-water"
+      ]
+    },
+    {
+      "id": "r32",
+      "query": "the composition our bassist penned",
+      "expected": "porch-light-blues",
+      "got": [
+        "seven-nation-army",
+        "ramblin-man",
+        "in-the-pines"
+      ]
+    },
+    {
+      "id": "r33",
+      "query": "which song has the percussionist alone before the groove kicks in",
+      "expected": "shakedown-street",
+      "got": [
+        "statesboro-blues",
+        "cissy-strut",
+        "in-the-aeroplane-over-the-sea"
+      ]
+    },
+    {
+      "id": "r34",
+      "query": "what happens to the tempo at the finish of the locomotive song",
+      "expected": "casey-jones",
+      "got": [
+        "brown-eyed-women",
+        "casey-jones",
+        "float-on"
+      ]
+    }
+  ]
+}

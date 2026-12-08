@@ -110,6 +110,36 @@ CREATE TABLE IF NOT EXISTS drum_patterns (
   track TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+
+-- Listening club (src/club.ts): the newest post is the album of the week.
+CREATE TABLE IF NOT EXISTS album_posts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  url TEXT NOT NULL,
+  title TEXT NOT NULL,
+  artist TEXT NOT NULL DEFAULT '',
+  image_url TEXT,
+  source TEXT NOT NULL DEFAULT '',
+  note TEXT NOT NULL DEFAULT '',
+  posted_by_email TEXT NOT NULL,
+  posted_by_name TEXT NOT NULL,
+  posted_at TEXT NOT NULL
+);
+
+-- Practice poll (src/practice.ts): proposed jam dates and who's in. One vote per
+-- person per date, by the primary key.
+CREATE TABLE IF NOT EXISTS jam_dates (
+  date TEXT PRIMARY KEY,
+  proposed_by_email TEXT NOT NULL,
+  proposed_by_name TEXT NOT NULL,
+  proposed_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS jam_votes (
+  date TEXT NOT NULL REFERENCES jam_dates(date) ON DELETE CASCADE,
+  voter_email TEXT NOT NULL,
+  voter_name TEXT NOT NULL,
+  voted_at TEXT NOT NULL,
+  PRIMARY KEY (date, voter_email)
+);
 `;
 
 // Columns added after the first release. openDb() adds any that are missing, so

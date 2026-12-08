@@ -53,7 +53,7 @@ function show(view) {
   return loaders[page]?.();
 }
 document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
-const VIEWS = ["chat", "library", "gigs", "drummer", ...HOOD];
+const VIEWS = ["chat", "library", "gigs", "drummer", "club", "practice", ...HOOD];
 // Old names still work in bookmarks.
 const RENAMED = { shows: "gigs", practice: "drummer" };
 // Section links inside the how-it-works page (#how-tools) belong to that page;
@@ -134,6 +134,8 @@ function applySite(profile) {
   $("#nav-ask").textContent = `ask ${name.toLowerCase()}`;
   $("#chat-input-label").textContent = `Message ${name}`;
   $("#how-title").textContent = `How ${name} Works`;
+  // The listening club and practice poll only show on sites that switch them on.
+  document.querySelectorAll(".extras-nav").forEach((b) => (b.hidden = profile.extras !== "on"));
   drawSuggestions();
 }
 api("/api/site").then((s) => {
@@ -172,7 +174,8 @@ function drawSite(state) {
   if (state.view === "demo") return;
   $("#site-open-file").textContent = state.open.replaceAll("\\", "/");
   const form = $("#site-profile");
-  for (const [k, v] of Object.entries(state.profile)) if (form.elements[k]) form.elements[k].value = v;
+  for (const [k, v] of Object.entries(state.profile)) if (form.elements[k] && k !== "extras") form.elements[k].value = v;
+  form.elements.extras.checked = state.profile.extras === "on";
   const list = $("#site-list");
   list.innerHTML = "";
   for (const s of state.sites) {
@@ -523,12 +526,13 @@ function renderSongTable() {
   const q = $("#song-filter").value.toLowerCase();
   const rows = songs.filter((s) => !q || `${s.title} ${s.artist} ${s.lead_vocal} ${s.key} ${s.groove} ${s.genre} ${s.status}`.toLowerCase().includes(q));
   $("#songs-table").innerHTML =
-    `<thead><tr><th>SONG</th><th>GENRE</th><th>OURS</th><th>KEY</th><th>BPM</th><th>MIN</th><th>SINGS</th><th></th></tr></thead><tbody>` +
+    // Column classes let the narrower layouts drop the least-needed columns (styles.css).
+    `<thead><tr><th>SONG</th><th class="c-genre">GENRE</th><th class="c-ours">OURS</th><th>KEY</th><th class="c-bpm">BPM</th><th class="c-min">MIN</th><th class="c-sings">SINGS</th><th></th></tr></thead><tbody>` +
     rows
       .map(
         (s) => `<tr data-id="${esc(s.id)}" tabindex="0"><td><strong>${esc(s.title)}</strong>${s.jam_vehicle ? ' <span class="pill">jam!</span>' : ""}<br><small>${esc(s.artist)}</small></td>
-        <td><small>${esc(s.genre)}</small></td><td class="stars" aria-label="${s.rating ? `${s.rating} of 5` : "unrated"}">${stars(s.rating)}</td>
-        <td>${esc(s.key)}</td><td>${s.tempo_bpm || "?"}</td><td>${s.duration_min}</td><td>${esc(s.lead_vocal)}</td><td><span class="pill ${esc(s.status)}">${esc(s.status)}</span></td></tr>`,
+        <td class="c-genre"><small>${esc(s.genre)}</small></td><td class="stars c-ours" aria-label="${s.rating ? `${s.rating} of 5` : "unrated"}">${stars(s.rating)}</td>
+        <td>${esc(s.key)}</td><td class="c-bpm">${s.tempo_bpm || "?"}</td><td class="c-min">${s.duration_min}</td><td class="c-sings">${esc(s.lead_vocal)}</td><td><span class="pill ${esc(s.status)}">${esc(s.status)}</span></td></tr>`,
       )
       .join("") +
     "</tbody>";

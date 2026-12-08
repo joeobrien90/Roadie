@@ -7,8 +7,23 @@ export const config = {
   dataDir: process.env.ROADIE_DATA_DIR ?? "data",
   seedDir: process.env.ROADIE_SEED_DIR ?? "data/seed",
   port: Number(process.env.PORT ?? 3000),
-  /** The live site: serve only the demo band (in memory, reset on a timer), never a database of yours. */
-  publicDemo: process.env.ROADIE_PUBLIC_DEMO === "1",
+  /**
+   * Which copy of the app this is (README, "Three modes"):
+   * - "demo": the public demo, roadie.cloud.run. Only the demo band, in memory, reset on a timer.
+   * - "band": a real band's own site (the Pigeons). One database file, kept by Litestream; no demo.
+   * - "local": your machine. Your database files, plus a switch to view the demo.
+   */
+  mode: siteMode(),
+  /** Band mode: the one database file (Litestream backs it up to Cloud Storage on Cloud Run). */
+  bandDbPath: process.env.ROADIE_DB ?? "data/band.db",
+  /** Band mode, first start: the name on the new, empty site. Editable afterwards on This site. */
+  bandName: process.env.BAND_NAME ?? "Little City Pigeons",
+  /** Who may sign in (comma-separated emails). Empty means any Google account, as on the demo. */
+  allowedEmails: (process.env.ALLOWED_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean),
+  /** Demo mode: where /pigeons sends people, the band's own site. */
+  bandUrl: process.env.BAND_URL || null,
+  /** Locally there's no sign-in; posts and votes go under this name. */
+  localName: process.env.OWNER_NAME ?? "You",
   /** How often the demo is rebuilt from the seed. */
   demoResetHours: Number(process.env.DEMO_RESET_HOURS) || 6,
   /** Live demo: Sign in with Google (src/access.ts). Unset locally means no sign-in. */
@@ -34,6 +49,14 @@ export const config = {
 };
 
 export type RetrieverName = "bm25" | "vector" | "hybrid";
+export type SiteMode = "demo" | "band" | "local";
+
+function siteMode(): SiteMode {
+  const mode = process.env.ROADIE_MODE;
+  if (mode === "demo" || mode === "band" || mode === "local") return mode;
+  // The live demo was first set up with this flag.
+  return process.env.ROADIE_PUBLIC_DEMO === "1" ? "demo" : "local";
+}
 
 // USD per million tokens, used by tracing to show cost per request. Cache writes
 // (5-minute) are 1.25x input on all three. Haiku's rates are for prompts up to

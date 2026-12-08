@@ -17,7 +17,7 @@ test("parseChart reads frontmatter types and sections", () => {
 
 test("seed loads songs, shows and only rights-cleared lyrics", () => {
   const db = seededMemoryDb();
-  assert.equal(Number(db.prepare("SELECT count(*) n FROM songs").get()!.n), 33);
+  assert.equal(Number(db.prepare("SELECT count(*) n FROM songs").get()!.n), 81);
   const rights = db.prepare("SELECT DISTINCT rights FROM lyrics").all().map((r) => r.rights);
   assert.ok(rights.every((r) => r === "public_domain" || r === "band_original"));
   // Lyrics are never in the search index; they're only served through get_lyrics.

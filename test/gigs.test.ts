@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { seededMemoryDb } from "../src/seed.ts";
+import { addDemoGig, seededMemoryDb } from "../src/seed.ts";
+import { jamSheet } from "../src/jam.ts";
 import { recentShows } from "../src/db.ts";
 import { deleteSetlist, insertSetlist, listGigs, markSetlistPlayed, updateSetlistDetails, updateShowNotes } from "../src/gigs.ts";
 import { proposeAction, resolveAction } from "../src/actions.ts";
@@ -68,3 +69,21 @@ test("the agent's save_setlist still waits for Confirm, then lands as an upcomin
   assert.ok(resolveAction(db, action.id, "confirm").ok);
   assert.equal(listGigs(db).upcoming[0].name, "Agent's pick");
 });
+
+test("the visitor demo has one upcoming gig, on a Friday at least two days out, ready for jam mode", () => {
+  const db = seededMemoryDb();
+  const id = addDemoGig(db, new Date("2026-11-12T15:00:00Z")); // a Thursday
+  const [gig] = listGigs(db).upcoming;
+  assert.equal(listGigs(db).upcoming.length, 1);
+  assert.equal(gig.gig_date, "2026-11-20", "Friday the 13th is only one day out, so the next one");
+  assert.equal(new Date(addDemoGigDate(db, "2026-11-10T09:00:00Z") + "T12:00Z").getUTCDay(), 5);
+  const sheet = jamSheet(db, id)!;
+  const songs = sheet.sets.flat();
+  assert.equal(songs.length, 14);
+  assert.ok(songs.every((s) => s.song?.status === "ready"), "every song is a ready one from the songbook");
+});
+
+function addDemoGigDate(db: ReturnType<typeof seededMemoryDb>, today: string): string {
+  const id = addDemoGig(db, new Date(today));
+  return listGigs(db).upcoming.find((g) => g.id === id)!.gig_date!;
+}

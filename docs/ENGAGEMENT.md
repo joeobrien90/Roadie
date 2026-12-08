@@ -4,7 +4,7 @@ How Roadie was scoped, built and measured, written the way a forward deployed en
 
 ## 1. Discovery
 
-**Customer:** Little City Pigeons, a five-piece cover band (Grateful Dead, Allman Brothers, Phish, traditional tunes, two originals). Plays bars, breweries and small festivals two or three times a month.
+**Customer:** Little City Pigeons, a five-piece cover band (jam-band staples like the Dead, Allmans and Phish; classic rock; 90s college rock; 2000s indie; traditional tunes; six originals). Plays bars, breweries and small festivals two or three times a month.
 
 **Who I talked to:** Dana (band leader, rhythm guitar), Marcus (bass, keeps the show notes).
 
