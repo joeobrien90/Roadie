@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { seededMemoryDb } from "../src/seed.ts";
 import { openDb, getSongById, resolveSong } from "../src/db.ts";
 import { bm25Search } from "../src/retrieval.ts";
-import { findDuplicate, importTracks, normalizeTitle, parseTrackList, saveSong, songForEditing } from "../src/songbook.ts";
+import { findDuplicate, importTracks, isTrackCsv, normalizeTitle, parseTrackList, saveSong, songForEditing } from "../src/songbook.ts";
 import { parseSpotifyLinks } from "../src/spotify.ts";
 import { makeDrumTrack, patternForSong, savePattern } from "../src/drums.ts";
 
@@ -119,4 +119,26 @@ test("saved drum patterns attach to songs and reject malformed grids", () => {
   const broken = structuredClone(track);
   broken.tracks.kick = [1, 0, 1];
   assert.throws(() => savePattern(db, "broken", broken), /kick has 3 steps/);
+});
+
+test("an Exportify CSV with Spotify IDs imports from its rows, with key, tempo and plain titles", () => {
+  const csv = [
+    "\uFEFFTrack URI,Track Name,Artist Name(s),Duration (ms),Genres,Energy,Key,Mode,Tempo,Time Signature",
+    'spotify:track:6Q4EeiBNwDvcNtKiefPIa4,"Tune A - 2013 Remaster","Band One, Guest",370466,"new wave,post-punk",0.535,9,0,120.049,3',
+    'spotify:track:0atsW2eC7fQyDQYommmACK,"505","Band Two",150880,"",0.9,-1,1,0,4',
+    'spotify:track:1atsW2eC7fQyDQYommmACK,"#41","Band Three",150880,"",0.2,2,1,98.6,4',
+  ].join("\r\n");
+  assert.ok(isTrackCsv(csv), "a CSV with a title column, so its Spotify IDs aren't fetched");
+  const tracks = parseTrackList(csv);
+  assert.deepEqual(tracks[0], { title: "Tune A - 2013 Remaster", artist: "Band One", duration_ms: 370466, tempo_bpm: 120, key: "Am", time_signature: "3/4", genre: "new wave", energy: 3 });
+  assert.equal(tracks[1].key, undefined, "Spotify's -1 means no key");
+
+  const db = openDb(":memory:");
+  const report = importTracks(db, tracks);
+  assert.equal(report.added.length, 3);
+  assert.equal(report.added[0].title, "Tune A");
+  // Digit-only titles made ids the chart reader took as numbers, and they overwrote each other.
+  assert.equal(getSongById(db, "505")?.title, "505");
+  assert.equal(getSongById(db, "41")?.title, "#41");
+  assert.equal(importTracks(db, tracks).added.length, 0);
 });

@@ -21,7 +21,7 @@ import { ingestChart } from "./ingest.ts";
 import { listPendingActions, resolveAction } from "./actions.ts";
 import { getTrace, listTraces, Trace } from "./tracing.ts";
 import { deletePattern, listPatterns, makeDrumTrack, PIECES, savePattern, STYLES, type DrumStyle } from "./drums.ts";
-import { importTracks, parseTrackList, saveSong, songForEditing, type ImportTrack } from "./songbook.ts";
+import { importTracks, isTrackCsv, parseTrackList, saveSong, songForEditing, type ImportTrack } from "./songbook.ts";
 import { lookupSongFacts, LOOKUP_DOMAINS } from "./lookup.ts";
 import { deleteSetlist, insertSetlist, listGigs, markSetlistPlayed, updateSetlistDetails, updateShowNotes } from "./gigs.ts";
 import { jamSheet, songSheet } from "./jam.ts";
@@ -335,7 +335,8 @@ app.post("/api/import", async (c) => {
   if (text.length > MAX_IMPORT_CHARS) {
     return c.json({ error: `That's more than one import can take (about 10,000 songs). Split the list or CSV in two and import each half.` }, 413);
   }
-  const links = spotify.parseSpotifyLinks(text);
+  // A CSV export (Exportify) lists each song's Spotify ID; the rows already hold the songs, so nothing to fetch.
+  const links = isTrackCsv(text) ? { playlists: [], tracks: [] } : spotify.parseSpotifyLinks(text);
   const tracks: ImportTrack[] = parseTrackList(text);
   if (links.playlists.length || links.tracks.length) {
     if (!spotify.spotifyConfigured()) {

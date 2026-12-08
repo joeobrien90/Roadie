@@ -101,7 +101,7 @@ const q = (v: string) => `"${v.replace(/"/g, "'").replace(/[\r\n]+/g, " ")}"`;
 export function buildChartMarkdown(id: string, s: SongInput): string {
   const lines = [
     "---",
-    `id: ${id}`,
+    `id: ${q(id)}`,
     `title: ${q(s.title)}`,
     `artist: ${q(s.artist)}`,
     `key: ${q(s.key || "?")}`,
@@ -177,6 +177,12 @@ export interface ImportTrack {
   title: string;
   artist: string;
   duration_ms?: number;
+  /** Filled from a CSV export's audio-feature columns (Exportify has them) when present. */
+  key?: string;
+  tempo_bpm?: number;
+  time_signature?: string;
+  genre?: string;
+  energy?: number;
 }
 
 export interface ImportReport {
@@ -190,7 +196,10 @@ export function importTracks(db: DB, tracks: ImportTrack[], defaults: Partial<So
   // Read the songbook once and add to it as songs go in, so the list dedupes itself
   // without re-reading the database per song (a 1,500-song playlist went from ~15 s to seconds).
   const known: Pick<Song, "id" | "title" | "artist">[] = allSongs(db);
-  for (const track of tracks) {
+  for (const raw of tracks) {
+    // "Scarlet Begonias - Live at Barton Hall…" or "- 2013 Remaster" goes in as just the song.
+    const plain = STRIP_SUFFIXES.reduce((t, re) => t.replace(re, ""), raw.title).trim();
+    const track = { ...raw, title: plain || raw.title };
     const dup = findDuplicate(known, track.title, track.artist);
     if (dup) {
       report.duplicates.push({ title: track.title, artist: track.artist, existing: dup.title });
@@ -200,7 +209,19 @@ export function importTracks(db: DB, tracks: ImportTrack[], defaults: Partial<So
       const minutes = track.duration_ms ? Math.max(1, Math.round(track.duration_ms / 60000)) : 5;
       const result = saveSong(
         db,
-        { title: track.title, artist: track.artist || "Unknown", duration_min: minutes, status: "learning", tags: ["imported"], ...defaults },
+        {
+          title: track.title,
+          artist: track.artist || "Unknown",
+          duration_min: minutes,
+          status: "learning",
+          tags: ["imported"],
+          ...(track.key && { key: track.key }),
+          ...(track.tempo_bpm && { tempo_bpm: track.tempo_bpm }),
+          ...(track.time_signature && { time_signature: track.time_signature }),
+          ...(track.genre && { genre: track.genre }),
+          ...(track.energy && { energy: track.energy }),
+          ...defaults,
+        },
         { mode: "create", known },
       );
       if (result.status === "indexed") {
@@ -215,21 +236,61 @@ export function importTracks(db: DB, tracks: ImportTrack[], defaults: Partial<So
   return report;
 }
 
+const PITCHES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+
+function splitLines(text: string): string[] {
+  return text.replace(/^﻿/, "").replace(/\r\n/g, "\n").split("\n").map((l) => l.trim()).filter(Boolean);
+}
+
+function csvHeader(lines: string[]) {
+  const header = lines.length ? splitCsv(lines[0]).map((h) => h.trim().toLowerCase()) : [];
+  const col = (...names: string[]) => header.findIndex((h) => names.includes(h));
+  return {
+    title: col("track name", "title", "name", "song", "track"),
+    artist: col("artist name(s)", "artist", "artists", "artist name"),
+    duration: header.findIndex((h) => h.startsWith("duration")),
+    tempo: col("tempo", "bpm"),
+    key: col("key"),
+    mode: col("mode"),
+    timeSig: col("time signature"),
+    genres: col("genres", "genre"),
+    energy: col("energy"),
+  };
+}
+
+/** True when the text is a CSV with a song-title column, such as an Exportify export. */
+export function isTrackCsv(text: string): boolean {
+  return csvHeader(splitLines(text.slice(0, 5000))).title >= 0;
+}
+
 /** Parses pasted lists: "Artist - Title" lines, "Title by Artist", or CSV with a header row (e.g. an Exportify export). */
 export function parseTrackList(text: string): ImportTrack[] {
-  const lines = text.replace(/\r\n/g, "\n").split("\n").map((l) => l.trim()).filter(Boolean);
+  const lines = splitLines(text);
   if (!lines.length) return [];
-  const header = splitCsv(lines[0]).map((h) => h.toLowerCase());
-  const titleCol = header.findIndex((h) => ["track name", "title", "name", "song", "track"].includes(h));
-  const artistCol = header.findIndex((h) => ["artist name(s)", "artist", "artists", "artist name"].includes(h));
-  if (titleCol >= 0) {
-    const durationCol = header.findIndex((h) => h.startsWith("duration"));
+  const h = csvHeader(lines);
+  if (h.title >= 0) {
+    const num = (cells: string[], i: number) => (i >= 0 && cells[i]?.trim() ? Number(cells[i]) : NaN);
     return lines.slice(1).flatMap((line) => {
       const cells = splitCsv(line);
-      const title = cells[titleCol]?.trim();
+      const title = cells[h.title]?.trim();
       if (!title) return [];
-      const ms = durationCol >= 0 ? Number(cells[durationCol]) : NaN;
-      return [{ title, artist: artistCol >= 0 ? (cells[artistCol] ?? "").split(/[,;]/)[0].trim() : "", duration_ms: Number.isFinite(ms) && ms > 1000 ? ms : undefined }];
+      const track: ImportTrack = { title, artist: h.artist >= 0 ? (cells[h.artist] ?? "").split(/[,;]/)[0].trim() : "" };
+      const ms = num(cells, h.duration);
+      if (ms > 1000) track.duration_ms = ms;
+      const bpm = Math.round(num(cells, h.tempo));
+      if (bpm > 0 && bpm <= 300) track.tempo_bpm = bpm;
+      // Spotify gives key as a pitch class (0 = C, -1 = unknown) and mode as 1 = major, 0 = minor.
+      const pitch = num(cells, h.key);
+      const written = h.key >= 0 ? (cells[h.key] ?? "").trim() : "";
+      if (Number.isInteger(pitch) && pitch >= 0 && pitch < 12) track.key = PITCHES[pitch] + (num(cells, h.mode) === 0 ? "m" : "");
+      else if (/^[A-G][#b]?m?$/.test(written)) track.key = written;
+      const beats = num(cells, h.timeSig);
+      if (Number.isInteger(beats) && beats >= 1 && beats <= 12) track.time_signature = `${beats}/4`;
+      const genre = h.genres >= 0 ? (cells[h.genres] ?? "").split(",")[0].trim().slice(0, 60) : "";
+      if (genre) track.genre = genre;
+      const energy = num(cells, h.energy);
+      if (energy >= 0 && energy <= 1) track.energy = Math.min(5, Math.max(1, Math.ceil(energy * 5)));
+      return [track];
     });
   }
   return lines.flatMap((line) => {

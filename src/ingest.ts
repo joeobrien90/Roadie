@@ -59,7 +59,8 @@ export interface IngestResult {
 export function ingestChart(db: DB, filename: string, text: string, opts: { skipScan?: boolean } = {}): IngestResult {
   const { meta, sections } = parseChart(text);
   const missing = REQUIRED.filter((k) => meta[k] === undefined || meta[k] === "");
-  const songId = typeof meta.id === "string" ? meta.id : undefined;
+  // A chart id of only digits (a song called "505" or "1979") reads back as a number; keep it as text.
+  const songId = typeof meta.id === "string" || typeof meta.id === "number" ? String(meta.id) : undefined;
   const record = (status: IngestResult["status"], reasons: string[]): IngestResult => {
     db.prepare("INSERT INTO uploads (filename, song_id, status, reasons, created_at) VALUES (?, ?, ?, ?, ?)").run(
       filename, songId ?? null, status, JSON.stringify(reasons), new Date().toISOString(),
