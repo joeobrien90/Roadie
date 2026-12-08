@@ -34,10 +34,13 @@ const money = (x) => (x < 0.01 ? `$${(x || 0).toFixed(4)}` : `$${x.toFixed(3)}`)
 const loaders = {};
 // The views that live under the "under the hood" tab, each with its own sub-tab.
 const HOOD = ["traces", "evals", "how", "site"];
+// On a band site only its admin gets Under the hood (the server enforces it too).
+let isAdmin = true;
 // #howJoe is the how-it-works page plus my practice notes (talking points,
 // interview questions). Same page, not linked anywhere.
 const pageFor = (view) => (view === "howJoe" ? "how" : view);
 function show(view) {
+  if (!isAdmin && HOOD.includes(pageFor(view))) view = "chat";
   const page = pageFor(view);
   document.querySelectorAll(".view").forEach((v) => (v.hidden = v.id !== `view-${page}`));
   $("#view-how").classList.toggle("practice", view === "howJoe");
@@ -138,6 +141,11 @@ function applySite(profile) {
   document.querySelectorAll(".extras-nav").forEach((b) => (b.hidden = profile.extras !== "on"));
   drawSuggestions();
 }
+api("/api/me").then((me) => {
+  isAdmin = me.admin !== false;
+  document.querySelector('.nav-btn[data-view="traces"]').hidden = !isAdmin;
+  if (!isAdmin && !$("#hood-tabs").hidden) show("chat");
+});
 api("/api/site").then((s) => {
   applySite(s.profile);
   drawViewSwitch(s);
@@ -147,7 +155,7 @@ api("/api/site").then((s) => {
 // get. The live site only has the demo, so the switch never shows there.
 function drawViewSwitch(state) {
   const b = $("#view-switch");
-  b.hidden = Boolean(state.demo?.public);
+  b.hidden = state.mode !== "local";
   const toDemo = state.view !== "demo";
   b.textContent = toDemo ? "see the visitor demo" : "viewing the visitor demo: back to my site";
   b.onclick = () => openSite(b, () => api("/api/view", { method: "POST", body: JSON.stringify({ view: toDemo ? "demo" : "mine" }) }));
@@ -158,7 +166,10 @@ function drawDemo(state) {
   const box = $("#site-demo");
   box.hidden = state.view !== "demo";
   $("#site-manage").hidden = state.view === "demo";
-  $("#site-sub").textContent = state.view === "demo" ? "a demo band anyone can try out" : "one database per band: swap the demo for your own";
+  $("#site-sub").textContent =
+    state.view === "demo" ? "a demo band anyone can try out" : state.mode === "band" ? "your band's name, slogan and lineup" : "one database per band: swap the demo for your own";
+  // A band site has exactly one database: no list of others, nothing new to start.
+  $("#site-list").closest("div").hidden = state.mode === "band";
   if (state.view !== "demo") return;
   const built = new Date(state.demo.built_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   box.innerHTML = `<h3 class="site-h">this is the demo band</h3>

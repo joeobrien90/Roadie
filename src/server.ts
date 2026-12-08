@@ -27,7 +27,7 @@ import { deleteSetlist, insertSetlist, listGigs, markSetlistPlayed, updateSetlis
 import { jamSheet, songSheet } from "./jam.ts";
 import * as spotify from "./spotify.ts";
 import { overBudget } from "./budget.ts";
-import { requireGoogleSignIn, userOf } from "./access.ts";
+import { isAdmin, requireGoogleSignIn, userOf } from "./access.ts";
 import { listAlbums, postAlbum } from "./club.ts";
 import { listPoll, proposeDate, voteFor } from "./practice.ts";
 
@@ -126,7 +126,15 @@ app.use("*", (c, next) =>
   viewingNow.run(config.mode === "demo" ? "demo" : config.mode === "band" ? "mine" : getCookie(c, VIEW_COOKIE) === "demo" ? "demo" : "mine", next),
 );
 // Who's signed in, for the listening club and practice poll.
-app.get("/api/me", (c) => c.json({ ...userOf(c), mode: config.mode }));
+app.get("/api/me", (c) => c.json({ ...userOf(c), mode: config.mode, admin: isAdmin(userOf(c)) }));
+
+// Under the hood is the admin's on a band site: traces, the report card, how it
+// works, and changing the site's name and lineup. Reading the profile stays open,
+// since every page's masthead needs it.
+const ADMIN_ONLY = "Under the hood is only open to this site's admin.";
+const adminOnly = async (c: Context, next: () => Promise<void>) => (isAdmin(userOf(c)) ? next() : c.json({ error: ADMIN_ONLY }, 403));
+for (const path of ["/api/traces", "/api/traces/*", "/api/evals", "/api/how"]) app.use(path, adminOnly);
+app.use("/api/site", async (c, next) => (c.req.method === "GET" ? next() : adminOnly(c, next)));
 
 app.get("/api/status", (c) =>
   c.json({ llm_configured: Boolean(llm), models: config.models, retriever: config.retriever, prompt_version: PROMPT_VERSION }),
@@ -157,7 +165,8 @@ app.use("/api/site", async (c, next) => (c.req.method !== "GET" && viewing() ===
 const ONE_DB = "This band's site has one database. Rename it here; there's nothing to switch to.";
 const switchLock = async (c: Context, next: () => Promise<void>) =>
   viewing() === "demo" ? c.json({ error: DEMO_LOCKED }, 403) : config.mode === "band" ? c.json({ error: ONE_DB }, 403) : next();
-app.use("/api/site/*", switchLock);
+// Only the open-another route: a plain save to /api/site is a rename, which band sites may do.
+app.use("/api/site/open", switchLock);
 app.use("/api/sites", switchLock);
 
 app.post("/api/demo/reset", (c) => {
@@ -317,9 +326,15 @@ app.post("/api/lookup", async (c) => {
 });
 
 // ---------- import (pasted list, CSV, or Spotify links) ----------
+const MAX_IMPORT_CHARS = 5_000_000;
 app.post("/api/import", async (c) => {
   const body = await c.req.json<{ text?: string }>();
-  const text = String(body.text ?? "").slice(0, 200_000);
+  const text = String(body.text ?? "");
+  // A CSV export runs a few hundred characters a song; this fits about 10,000 songs.
+  // Past it, say so rather than quietly importing only the top of the list.
+  if (text.length > MAX_IMPORT_CHARS) {
+    return c.json({ error: `That's more than one import can take (about 10,000 songs). Split the list or CSV in two and import each half.` }, 413);
+  }
   const links = spotify.parseSpotifyLinks(text);
   const tracks: ImportTrack[] = parseTrackList(text);
   if (links.playlists.length || links.tracks.length) {
@@ -504,6 +519,13 @@ app.get("/api/how", (c) => {
   });
 });
 
+// The page and its code are fetched fresh on every load (they're small), so after
+// a deploy nobody runs yesterday's app.js against today's server. Drum samples,
+// art and fonts rarely change and keep the browser's normal caching.
+app.use("/*", async (c, next) => {
+  await next();
+  if (c.res.ok && /^\/$|\.(html|js|css)$/.test(c.req.path)) c.res.headers.set("cache-control", "no-cache");
+});
 app.use("/*", serveStatic({ root: "./public" }));
 
 serve({ fetch: app.fetch, port: config.port }, (info) => {

@@ -27,6 +27,15 @@ export function userOf(c: Context): User {
   return ((c as unknown as { get(key: string): unknown }).get("user") as User | undefined) ?? { email: "local", name: config.localName };
 }
 /** Anyone, when the list is empty (the demo); otherwise only the emails on it (a band's own site). */
+/**
+ * Whether this person sees Under the hood. On a band site that's the admin emails
+ * (config.adminEmails); on the demo and on your own machine, everyone.
+ */
+export function isAdmin(user: User): boolean {
+  if (config.mode !== "band" || user.email === "local") return true;
+  return config.adminEmails.includes(user.email.toLowerCase());
+}
+
 const allowedBy = (list: string[]) => (email: string) => list.length === 0 || list.includes(email.toLowerCase());
 
 const COOKIE = "roadie_session";

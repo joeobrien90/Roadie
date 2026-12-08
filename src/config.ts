@@ -20,6 +20,11 @@ export const config = {
   bandName: process.env.BAND_NAME ?? "Little City Pigeons",
   /** Who may sign in (comma-separated emails). Empty means any Google account, as on the demo. */
   allowedEmails: (process.env.ALLOWED_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean),
+  /**
+   * Band mode: who sees Under the hood (traces, report card, how it works, site
+   * settings). Comma-separated; unset means the first email in ALLOWED_EMAILS.
+   */
+  adminEmails: (process.env.ADMIN_EMAILS ?? process.env.ALLOWED_EMAILS?.split(",")[0] ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean),
   /** Demo mode: where /pigeons sends people, the band's own site. */
   bandUrl: process.env.BAND_URL || null,
   /** Locally there's no sign-in; posts and votes go under this name. */

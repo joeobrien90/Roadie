@@ -136,11 +136,16 @@ export interface SaveResult extends IngestResult {
 }
 
 /** Create a song (mode "create") or replace an existing one's chart (mode "update"). */
-export function saveSong(db: DB, raw: unknown, opts: { mode: "create" } | { mode: "update"; id: string }): SaveResult {
+export function saveSong(
+  db: DB,
+  raw: unknown,
+  /** known: the songbook as the caller already has it, so a big import doesn't re-read it for every song. */
+  opts: { mode: "create"; known?: Pick<Song, "id" | "title" | "artist">[] } | { mode: "update"; id: string },
+): SaveResult {
   const input = SongInputSchema.parse(raw);
   let id: string;
   if (opts.mode === "create") {
-    const dup = findDuplicate(allSongs(db), input.title, input.artist);
+    const dup = findDuplicate(opts.known ?? allSongs(db), input.title, input.artist);
     if (dup) return { status: "rejected", reasons: [`already in the songbook as "${dup.title}"`], duplicate_of: { id: dup.id, title: dup.title } };
     id = uniqueId(db, slugify(input.title));
   } else {
@@ -182,8 +187,10 @@ export interface ImportReport {
 
 export function importTracks(db: DB, tracks: ImportTrack[], defaults: Partial<SongInput> = {}): ImportReport {
   const report: ImportReport = { added: [], duplicates: [], failed: [] };
+  // Read the songbook once and add to it as songs go in, so the list dedupes itself
+  // without re-reading the database per song (a 1,500-song playlist went from ~15 s to seconds).
+  const known: Pick<Song, "id" | "title" | "artist">[] = allSongs(db);
   for (const track of tracks) {
-    const known = allSongs(db); // includes songs added earlier in this same import, so the list dedupes itself
     const dup = findDuplicate(known, track.title, track.artist);
     if (dup) {
       report.duplicates.push({ title: track.title, artist: track.artist, existing: dup.title });
@@ -194,9 +201,12 @@ export function importTracks(db: DB, tracks: ImportTrack[], defaults: Partial<So
       const result = saveSong(
         db,
         { title: track.title, artist: track.artist || "Unknown", duration_min: minutes, status: "learning", tags: ["imported"], ...defaults },
-        { mode: "create" },
+        { mode: "create", known },
       );
-      if (result.status === "indexed") report.added.push({ id: result.song_id!, title: track.title, artist: track.artist });
+      if (result.status === "indexed") {
+        report.added.push({ id: result.song_id!, title: track.title, artist: track.artist });
+        known.push({ id: result.song_id!, title: track.title, artist: track.artist || "Unknown" });
+      }
       else report.failed.push({ title: track.title, reason: result.reasons.join("; ") });
     } catch (err) {
       report.failed.push({ title: track.title, reason: err instanceof Error ? err.message : String(err) });

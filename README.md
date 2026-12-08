@@ -49,7 +49,7 @@ The same code and the same Docker image run as three different sites, set by `RO
 What each one does and doesn't allow:
 
 - **Demo:** visitors can chat, post an album, propose and vote on jam days, and edit songs. All of it lives in memory and goes away at the next reset or restart. Visitors can't rename the band or open another database. `/pigeons` sends people to `BAND_URL`, the band's own site.
-- **Band:** the band's real data. On its first start the database is empty, named for `BAND_NAME`, with the listening club and practice poll switched on; songs come in through the songbook's import (a pasted list, a CSV export, or Spotify links). There's no demo and nothing to switch to, and This site can only rename it.
+- **Band:** the band's real data. On its first start the database is empty, named for `BAND_NAME`, with the listening club and practice poll switched on; songs come in through the songbook's import (a pasted list, a CSV export, or Spotify links; about 10,000 songs per import, and a 1,500-song CSV takes a couple of seconds). There's no demo and nothing to switch to, and This site can only rename it.
 - **Local:** as before. Your databases plus the visitor demo, one click apart.
 
 Why the band site needs Litestream: Cloud Run's disk is wiped whenever the container stops, which is fine for the demo but not for real data. [docker/start.sh](docker/start.sh) restores the newest copy from the bucket before Roadie starts, and streams every change back within about a second. It costs pennies, and the bucket keeps point-in-time copies, so a bad import can be rolled back. It's only switched on when `LITESTREAM_REPLICA_URL` is set, so the demo never uses it.
@@ -84,7 +84,7 @@ A second Cloud Run service from the same repo, with its own settings:
 4. Variables & secrets: the same `ANTHROPIC_API_KEY` secret, plus:
    - `ROADIE_MODE` = `band`
    - `BAND_NAME` = `The Pigeons` (or whatever the masthead should say)
-   - `ALLOWED_EMAILS` = the band's Gmail addresses, comma-separated
+   - `ALLOWED_EMAILS` = the band's Gmail addresses, comma-separated. The first one is the site's admin, the only one who sees Under the hood (or list admins in `ADMIN_EMAILS`).
    - `LITESTREAM_REPLICA_URL` = `gcs://pigeons-roadie/band.db`
 5. Revision scaling: min 0, max 1.
 6. Networking > Custom URLs: claim `pigeons.cloud.run` if it's free (as roadie.cloud.run was), otherwise use the service's run.app address.
